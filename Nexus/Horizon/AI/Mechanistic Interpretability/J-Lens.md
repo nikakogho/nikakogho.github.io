@@ -4,6 +4,9 @@ Better [[Logit Lens]] essentially, which assumes that [[Residual Stream]]’s re
 
 Logit lens is a special case of J lens where the Jacobian is identity matrix (rests on assuming residual stream’s value at layer *l* means the same as it does at last layer).
 
+Anthropic claims that J lens lets us see into the model's workspace where a lot of complex thinking happens, and gives us some funny examples like
+![[j lens damn.png]]
+
 ## Jacobian
 Instead of directly doing unembedding on our residual stream at layer *l* at token *t*, we first “translate” it to final-layer residual space using a Jacobian matrix $\bar{J}_l$ and then do the final normalization and unembedding.
 
@@ -18,16 +21,22 @@ Our Jacobian Matrix is average of Jacobians across many prompts, across current 
 
 Actual process is compressed, but we can imagine a clean mathematical equivalent as the following steps:
 1. For a token sequence *s* at layer *l*, for each token position *t* and subsequent position *t’* >= t, we calculate a local Jacobian $$J_{local}(s,l,t,t’) = \frac{\partial h_{s,final,t’}}{\partial h_{s,l,t}} $$
-2. We then average these across each t’ (assuming there are *n* total subsequent tokens) to get $$ J_{local} (s,l,t) = \frac{1}{n}\sum_{t'}J_{local}(s,l,t,t')$$
+2. We then sum these across each t’ to get $$ J_{local} (s,l,t) = \sum_{t'}J_{local}(s,l,t,t')$$
 3. Then we average for all tokens *t* to get the Jacobian for this layer (assuming we have *m* tokens) at this prompt and we get $$ J_{local}(s,l) = \frac{1}{m}\sum_tJ_{local}(s,l,t) $$
-4. And the final Jacobian matrix is averaged across all prompts (assuming *k* total prompts) as $$ J_l = \frac{1}{k}J_{local}(s,l) $$
+4. And the final Jacobian matrix is averaged across all prompts (assuming *k* total prompts) as $$ J_l = \frac{1}{k}\sum_sJ_{local}(s,l) $$
 5. And our final J Lens at layer *l* for token *t* is $$ z_{lens} = W_Unorm(J_lh_{l,t}) $$
-$$\mathcal{J}$$
 
-$\ell$
+Overall
+$$ J_l = \frac{1}{k}\sum_{s=1}^k \underbrace{\frac{1}{m}\sum_{t=1}^m\underbrace{\sum_{t'}J_{local}(s,l,t,t')}_{J_{local}(s,l,t)}}_{J_{local}(s,l)}$$
+And
+$$ z_{lens} = W_Unorm(\underbrace{[\frac{1}{k}\sum_{s=1}^k \frac{1}{m}\sum_{t=1}^m\sum_{t'}J_{local}(s,l,t,t')]}_{J_l}h_{l,t}) $$
 
-$$\mathcal{M}$$
-## Variants of J-Lens
-- [[R-Lens]]
-- [[Template Lens]]
-- [[Oracle Lens]] (O-Lens)
+## Related Techniques
+- [[Logit Lens]]
+- [[Tuned Lens]]
+- [[R-Lens]] - same shape as J lens, same use of $$ z_{lens} = W_Unorm(R_lh_{l,t}) $$ but $R_l$ is calculated differently from $J_l$
+- [[Template Lens]] - instead of final output being a d<sub>vocab</sub> size vector of logits, it is scores for some *M* number of predefined words/phrases telling how much each one’s direction aligns to the residual stream at your given layer *l* for token *t*
+- [[Oracle Lens]] (O-Lens) - you specify at runtime, *K* for number of phrases and *N* for number of tokens in each phrase and they get generated from your residual stream
+- [[Natural Language Autoencoders]] - takes in residual stream, decodes it into natural language description, then again encodes it into residual stream, trained to minimize reconstruction error. Unlike O-Lens, gives us a complete description of the content instead of a list of directions for events going on in residual stream
+- [[Activation Oracles]] - takes in residual stream + natural language question about it, outputs a natural language response
+- [[J++ Lens]]

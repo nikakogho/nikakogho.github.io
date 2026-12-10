@@ -4,6 +4,8 @@ We apply the unembedding matrix in an earlier layer of [[Residual Stream]] to se
 
 [Example video](https://www.youtube.com/watch?v=VfzKnAiY7ow)
 
+![[logitlens pipesteps.png]]
+
 ## Code
 With [[TransformerLens]] this is as simple as
 ``` python
