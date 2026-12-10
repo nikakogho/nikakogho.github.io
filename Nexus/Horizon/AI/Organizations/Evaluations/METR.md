@@ -8,3 +8,5 @@ Founded and led by [[Beth Barnes]].
 - [Website](https://metr.org/)
 - [HF incident report](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/)
 - [Ajeya Cotra on Dwarkesh Podcast about the HF incident](https://www.youtube.com/watch?v=X50zezLFWWI)
+
+METR and [[Epoch AI]] are the main [[AI Benchmarks|AI benchmarking]] orgs.

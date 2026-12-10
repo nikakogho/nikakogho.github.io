@@ -11,6 +11,8 @@ Important to keep in mind that in most complex real world scenarios we can't giv
 
 [[Apollo Research]] also works on this, with [Watcher](https://watcher.apolloresearch.ai/) that lets you safely skip permissions in [[Claude Code]].
 
+![[AI control agendas.png]]
+
 ## Trusted Monitors
 
 Using another AI model that we trust (but is likely weaker than this one) as a judge that filter's this model's actions:

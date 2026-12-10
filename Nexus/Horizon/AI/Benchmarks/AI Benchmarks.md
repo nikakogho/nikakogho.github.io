@@ -1,5 +1,7 @@
 Measuring capabilities or propensities (like [[AI Safety]] relevant ones) of AI models, typically [[Large Language Models]]
 
+Main orgs are [[METR]], [[Epoch AI]] and [[ARC Prize Foundation]].
+
 Capabilities:
 - [[METR]] time horizons graph
 - [[MMLU]]
@@ -14,6 +16,7 @@ Propensities:
 - [[MoralBench]]
 - [[Agentic Misalignment Benchmark]]
 - [[MASK Benchmark]]
+- [[ImpossibleBench]]
 
 Multi-Agent Propensities:
 - [[COLOSSEUM Benchmark]]

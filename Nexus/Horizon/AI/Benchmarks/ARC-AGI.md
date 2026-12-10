@@ -1,4 +1,5 @@
 Developed by [[Francois Chollet]] in 2019 in paper [On the Measure of Intelligence](https://arxiv.org/pdf/1911.01547).
+Owned by [[ARC Prize Foundation]].
 
 Main idea: intelligence as skill acquisition efficiency, completely orthogonal to skill in a domain (except the meta skill of acquiring skills).
 ![[ARC AGI cover more ground explainer.png]]

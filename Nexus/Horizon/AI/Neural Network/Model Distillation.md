@@ -21,3 +21,12 @@ Teacher is student model with added text in prompt that gives hint/feedback to d
 
 ## [[Context Distillation]]
 Training a model to answer prompt X how it would have answered prompt C+X for some context C
+
+## Specialist Distillation
+When teacher is trained in a narrow domain (coding, bio, etc)
+
+## Multi-Teacher Off-Policy Distillation
+Multiple teachers (likely each a specialist) generate rollouts, then they are shuffled and this data is used for supervised distillation.
+
+Teachers can be entirely different models, or sometimes they can be specialists created from the student (because it’s faster to do many RL runs in parallel and then combine them with supervised distillation than to do the RL runs directly sequentially on the student)
+![[multi teacher off policy distillation rl sft.jpeg]]
