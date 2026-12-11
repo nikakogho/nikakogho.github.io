@@ -9,6 +9,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { pathname, hash } = useLocation();
   const isImmersive = pathname === '/';
+  const isNexus = /^\/nexus(?:\/|$)/i.test(pathname);
   const isGraphView = pathname === '/nexus/graph';
 
   useEffect(() => {
@@ -18,7 +19,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, [pathname, hash]);
 
   return (
-    <div className={`app-container${isImmersive ? ' app-container--immersive' : ''}`}>
+    <div className={`app-container${isImmersive ? ' app-container--immersive' : ''}${isNexus ? ' app-container--nexus' : ''}`}>
       {!isImmersive && <Header />}
       <main className={`content-container${isImmersive ? ' content-container--immersive' : ''}${isGraphView ? ' content-container--graph' : ''}`}>
         {children}

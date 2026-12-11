@@ -847,6 +847,30 @@ main.content-container.content-container--graph {
   padding: 24px;
 }
 
+.app-container.app-container--nexus {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  margin: 0;
+  padding: 40px 0 0;
+}
+
+.app-container--nexus > header {
+  margin-inline: 20px;
+}
+
+.app-container--nexus > main.content-container {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 24px clamp(15px, 4vw, 64px);
+}
+
+@media (max-width: 768px) {
+  .app-container--nexus > header { margin-inline: 10px; }
+}
+
 .note-page-layout.sidebar-hidden {
   grid-template-columns: minmax(0, 1fr);
 }
