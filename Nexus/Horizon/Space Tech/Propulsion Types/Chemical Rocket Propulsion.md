@@ -1,6 +1,6 @@
 Fuel + oxidizer
 
-1. Product heated to 2500-4100 degress celsius
+1. Product heated to 2500-4100 degrees Celsius
 2. product gases expanded in supersonic nozzle and accelerated to 1800-4300 m/s (twice the melting point of steel so must be insulated to not melt the rocket)
 
 Types:
