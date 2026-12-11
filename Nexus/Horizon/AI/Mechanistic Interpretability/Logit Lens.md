@@ -43,3 +43,12 @@ for layer in range(model.cfg.n_layers):
 print("\n=== Final model logits (for comparison) ===")
 print("Final:", topk_tokens(logits[0, pos, :], k=8))
 ```
+
+## Related Techniques
+- [[Tuned Lens]]
+- [[J-Lens]]
+	- [[Template Lens]]
+	- [[Oracle Lens]]
+	- [[R-Lens]]
+- [[Activation Oracles]]
+- [[Natural Language Autoencoders]]

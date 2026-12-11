@@ -24,8 +24,44 @@ We first train the reconstructor, then the oracle.
 ### Training The Reconstructor
 0. We get a dataset of transcripts, then in assistant turn of each entry we randomly choose a cut point and take N next tokens as target (for each N from 1 to 32), so for each entry in our dataset we end up with target tokens and residual stream of the last token before cut (when passing this transcript in the model we are inspecting)
 1. **Train the reconstructor**: input is the target N tokens, output is vector that tries its best to match residual stream
+
+We now have the reconstructor:
 ![[reconstructor input output.png]]
 
 ### Training The Oracle
+0. We initialize the oracle as a copy of the model we're probing
 1. Build a dictionary of a large number of (not used in reconstructor training) transcripts, in each of which we again cut at a random point, sample target N tokens for each N of 2, 4, 8, 16, 32 and for each calculate what the reconstructor predicts its vector to be. So a dictionary of text to vector.
-2. 
+2. Run new so far unused transcripts through the model, for each pick some token position *t* and take residual stream $h_{l,t}$
+3. [[Vector Whitening|Whiten]] each gathered activation from previous step
+4. Create training data for [[Supervised Fine-Tuning (SFT)]]
+	1. Pick some value for N (how many tokens long each phrase should be)
+	2. Randomly take half the entries in dictionary that have N token long phrases, call this our **bucket**
+	3. Picking the phrases:
+		1. We initialize leftover value $a = h_{l,t}$
+		2. We start at K = 1 and repeat till K = 16:
+			1. Take a phrase from the **bucket** we haven't used that is closest to *a*
+			2. We append that K-th member to our list as well
+			3. We subtract this phrase's whitened direction from *a* and mark this phrase as used
+		3. We now have lists
+			1. For K = 1 -> $[phrase_1]$
+			2. For K = 2 -> $[phrase_1, phrase_2]$
+			3. ...
+			4. For K = 16 -> $[phrase_1, phrase_2 ... phrase_{16}]$
+		4. Our SFT dataset entry is now
+			1. The 16 phrases list
+			2. N
+			3. $h_{l,t}$
+5. Do SFT
+	1. For each entry in dataset (which gives us N, $h_{l,t}$ and top 16 phrases)
+	2. As input we give a prompt that describes N and K (for each K from 1 to 16) and also $h_{l,t}$
+	3. As output we expect literally the $[phrase_1, phrase_2 ... phrase_K]$
+	4. We do normal [[Supervised Learning]]
+6. Do [[Reinforcement Learning]]
+	1. Acquire inputs of triplets $h_{l,t}$ (from assistant-turn conversations), some *K* and some *N*
+	2. For each input triplet
+		1. Sample completion from our current oracle, giving us *K* phrases *N* tokens long
+		2. The full oracle lens pipeline (input -> oracle -> reconstructor -> fitter -> score) gives us score
+		3. We use this score as reward and train on it
+
+We now have the oracle:
+![[oracle black box in out.png]]
