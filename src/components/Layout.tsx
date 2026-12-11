@@ -19,7 +19,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, [pathname, hash]);
 
   return (
-    <div className={`app-container${isImmersive ? ' app-container--immersive' : ''}${isNexus ? ' app-container--nexus' : ''}`}>
+    <div className={`app-container${isImmersive ? ' app-container--immersive' : ''}${isNexus ? ' app-container--nexus' : ''}${isGraphView ? ' app-container--graph' : ''}`}>
       {!isImmersive && <Header />}
       <main className={`content-container${isImmersive ? ' content-container--immersive' : ''}${isGraphView ? ' content-container--graph' : ''}`}>
         {children}

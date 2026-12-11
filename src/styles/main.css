@@ -842,11 +842,6 @@ main img, .note-page-content img { max-width: 100%; height: auto; display: block
 /* = Graph View Page Styles         = */
 /* ================================== */
 
-main.content-container.content-container--graph {
-  min-height: 0;
-  padding: 24px;
-}
-
 .app-container.app-container--nexus {
   display: flex;
   flex-direction: column;
@@ -871,12 +866,33 @@ main.content-container.content-container--graph {
   .app-container--nexus > header { margin-inline: 10px; }
 }
 
+.app-container.app-container--graph {
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+}
+
+.app-container--graph > header {
+  flex: none;
+  top: 0;
+  margin: 0;
+  border-radius: 0;
+}
+
+.app-container--graph > main.content-container--graph {
+  min-height: 0;
+  padding: 0;
+  color: #d7dbe3;
+  background: #191c22;
+}
+
 .note-page-layout.sidebar-hidden {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .graph-view-page {
   min-width: 0;
+  height: 100%;
 }
 
 .graph-view-heading {
@@ -1106,10 +1122,6 @@ main.content-container.content-container--graph {
 }
 
 @media (max-width: 768px) {
-  main.content-container.content-container--graph {
-    padding: 12px;
-  }
-
   .graph-view-heading {
     grid-template-columns: 1fr;
   }
