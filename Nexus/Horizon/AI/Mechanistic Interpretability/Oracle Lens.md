@@ -1,4 +1,4 @@
-[[Mechanistic Interpretability]] technique, a variant of [[J-Lens]] where we extract a whole sentence/text instead of a single token distribution. Very similar to [[Natural Language Autoencoders]].
+[[Mechanistic Interpretability]] technique, similar to [[J-Lens]], but we extract a list of phrases instead of a single token distribution. Very similar to [[Natural Language Autoencoders]].
 Introduced alongside J-Lens in the [original paper](https://transformer-circuits.pub/2026/workspace/index.html).
 
 Oracle lens takes in the [[Residual Stream]] at a given layer *l* at the given token *t*, number *K* to make *K* phrases, and number *N* to make each phrase N tokens long. It outputs 3 things:
@@ -22,7 +22,7 @@ After we have them, we proceed as follows:
 We first train the reconstructor, then the oracle.
 
 ### Training The Reconstructor
-0. We get a dataset of transcripts, then in assistant turn of each entry we randomly choose a cut point and take N next tokens as target (for each N from 1 to 32), so for each entry in our dataset we end up with target tokens and residual stream of the last token before cut (when passing this transcript in the model we are inspecting)
+0. We get a dataset of transcripts, then in assistant turn of each entry we randomly choose a cut point and take N next tokens as target (random N from 1 to 32), so for each entry in our dataset we end up with target tokens and residual stream of the last token before cut (when passing this transcript in the model we are inspecting)
 1. **Train the reconstructor**: input is the target N tokens, output is vector that tries its best to match residual stream
 
 We now have the reconstructor:
@@ -37,11 +37,12 @@ We now have the reconstructor:
 	1. Pick some value for N (how many tokens long each phrase should be)
 	2. Randomly take half the entries in dictionary that have N token long phrases, call this our **bucket**
 	3. Picking the phrases:
-		1. We initialize leftover value $a = h_{l,t}$
+		1. Leftover value is $r = a$
 		2. We start at K = 1 and repeat till K = 16:
 			1. Take a phrase from the **bucket** we haven't used that is closest to *a*
-			2. We append that K-th member to our list as well
-			3. We subtract this phrase's whitened direction from *a* and mark this phrase as used
+			2. We append that K-th member to our list as well and mark that phrase as used
+			3. We fit nonnegative weights to selected list of phrases such that their weighted sum $\hat{a}$ is as close to $a$ as possible
+			4. Leftover value is now $r = a - \hat{a}$
 		3. We now have lists
 			1. For K = 1 -> $[phrase_1]$
 			2. For K = 2 -> $[phrase_1, phrase_2]$
@@ -53,15 +54,15 @@ We now have the reconstructor:
 			3. $h_{l,t}$
 5. Do SFT
 	1. For each entry in dataset (which gives us N, $h_{l,t}$ and top 16 phrases)
-	2. As input we give a prompt that describes N and K (for each K from 1 to 16) and also $h_{l,t}$
-	3. As output we expect literally the $[phrase_1, phrase_2 ... phrase_K]$
+	2. As input we give a prompt that describes N and K (for some K values from 1 to 16) and also inject $h_{l,t}$ into oracle's residual stream at a designated place
+	3. As output we expect literally the $"phrase_1, phrase_2 ... phrase_K"$
 	4. We do normal [[Supervised Learning]]
 6. Do [[Reinforcement Learning]]
 	1. Acquire inputs of triplets $h_{l,t}$ (from assistant-turn conversations), some *K* and some *N*
 	2. For each input triplet
-		1. Sample completion from our current oracle, giving us *K* phrases *N* tokens long
-		2. The full oracle lens pipeline (input -> oracle -> reconstructor -> fitter -> score) gives us score
-		3. We use this score as reward and train on it
+		1. Sample completion from our current oracle, aiming to give us *K* phrases *N* tokens long (will penalize in reward if violated)
+		2. The full oracle lens pipeline (input -> oracle -> reconstructor -> fitter -> score) gives us score, known as [[Fraction of Explained Variance]]
+		3. We use this score as reward, along with small penalties on violating K or N, and train on this reward
 
 We now have the oracle:
 ![[oracle black box in out.png]]
