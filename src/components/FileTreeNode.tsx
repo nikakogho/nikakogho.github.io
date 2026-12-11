@@ -34,7 +34,7 @@ const FileTreeNode: React.FC<FileTreeNodeProps> = ({ node, expandedFolders, onTo
     return (
       <li className="tree-node folder-node">
         {/* Use the handleToggle function */}
-        <button type="button" className="node-label" onClick={handleToggle} aria-expanded={isOpen} title={node.name}>
+        <button type="button" id={`vault-node-${node.path}`} className="node-label" onClick={handleToggle} aria-expanded={isOpen} title={node.name}>
           <FiChevronRight className={`tree-chevron${isOpen ? ' is-open' : ''}`} />
           {isOpen ? <FiFolderMinus className="tree-symbol" /> : <FiFolder className="tree-symbol" />}
           <span className="node-name">{node.name}</span>
@@ -63,7 +63,7 @@ const FileTreeNode: React.FC<FileTreeNodeProps> = ({ node, expandedFolders, onTo
     return (
       // Add active class if this is the currently viewed note
       <li className={`tree-node file-node ${isActiveFile ? 'active-file' : ''}`}>
-            <Link to={filePath} className="node-label node-link" aria-current={isActiveFile ? 'page' : undefined} title={node.name}>
+            <Link to={filePath} id={`vault-node-${node.path}`} className="node-label node-link" aria-current={isActiveFile ? 'page' : undefined} title={node.name}>
                  <FiFileText className="tree-symbol" />
                  <span className="node-name">{node.name}</span>
             </Link>
