@@ -129,6 +129,7 @@ const bases:Record<number,string>={
  14:'/dec-web',
  15:'/dec-temple',
  16:'/dec-helix',
+ 17:'/dec-overvision',
 }
 const ids=Object.keys(bases).map(Number)
 

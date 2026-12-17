@@ -6,6 +6,7 @@ import {FiArrowUpRight, FiMail} from 'react-icons/fi'
 import {cvUrl,profileLinks} from '../data/profileLinks'
 
 const decFacebook='https://www.facebook.com/decArt.it'
+const overvision='https://www.reddit.com/r/Art/comments/ebxj4i/overvision_me_ink_and_watercolors_on_paper_2019/'
 const samsara='https://www.facebook.com/decArt.it/photos/the-samsara-simulation-a-temple-on-the-edge-of-time-and-space-a-master-as-old-as/612528347095664/'
 const facebook='https://www.facebook.com/photo?fbid=1713814286967059&set=pcb.1713814406967047'
 const gallery='https://dec-art.it/pages/dec-art-gallery'
@@ -19,12 +20,13 @@ const alts:Record<number,string>={
  14:'A young man reaches out to a winged skeletal creature inside a golden cosmic grid.',
  15:'A multi-faced figure holding a glowing sphere before a temple flanked by twin serpents.',
  16:'A meditating figure beneath a rising cosmic DNA helix and nested eyes.',
+ 17:'Over-vision — a glowing figure among a crowd beneath a monumental binary-inscribed structure of golden eyes.',
  0:'A tiny traveller carrying an hourglass climbs the stairs towards a towering mechanical figure.',
  5:'A rider approaches a city shaped like a sleeping face.',
  6:'A girl holds up a mirror to a robot bending down to meet her.'
 }
 function Credit({id}:{id:number}){
- const source=<a href={id>=13?decFacebook:id===12?samsara:id===0?facebook:id===6?mirrorGallery:gallery} target="_blank" rel="noreferrer">Art by {label} · D.E.C. <FiArrowUpRight/></a>
+ const source=<a href={id===17?overvision:id>=13?decFacebook:id===12?samsara:id===0?facebook:id===6?mirrorGallery:gallery} target="_blank" rel="noreferrer">Art by {label} · D.E.C. <FiArrowUpRight/></a>
  return <div className="credit">{source}</div>
 }
 function Contact(){

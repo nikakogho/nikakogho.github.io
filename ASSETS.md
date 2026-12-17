@@ -17,6 +17,7 @@ All active homepage paintings are converted to WebP (`public/<name>.webp` for de
 | `dec-web.webp`, `dec-web-mobile.webp` | Figure reaching toward winged skeletal creature in golden grid | Davide Edoardo Cassano (D.E.C.) | https://www.facebook.com/decArt.it (replace with direct post permalink when available) | WebP re-encode | Needs explicit artist confirmation |
 | `dec-temple.webp`, `dec-temple-mobile.webp` | Multi-faced figure before twin-serpent temple | Davide Edoardo Cassano (D.E.C.) | https://www.facebook.com/decArt.it (replace with direct post permalink when available) | WebP re-encode | Needs explicit artist confirmation |
 | `dec-helix.webp`, `dec-helix-mobile.webp` | Meditating figure beneath cosmic DNA helix & nested eyes | Davide Edoardo Cassano (D.E.C.) | https://www.facebook.com/decArt.it (replace with direct post permalink when available) | WebP re-encode | Needs explicit artist confirmation |
+| `dec-overvision.webp`, `dec-overvision-mobile.webp` | *Over-vision* (2019) | Davide Edoardo Cassano (D.E.C.) | https://www.reddit.com/r/Art/comments/ebxj4i/overvision_me_ink_and_watercolors_on_paper_2019/ | WebP re-encode | Needs explicit artist confirmation |
 
 ## 2. Site Illustrations & Decorative Plates
 
