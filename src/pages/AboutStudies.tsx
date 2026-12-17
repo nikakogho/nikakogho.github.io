@@ -1,9 +1,11 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
-import {FiArrowRight,FiArrowUpRight,FiBookOpen,FiBriefcase,FiChevronLeft,FiChevronRight,FiCompass,FiFileText,FiHeadphones,FiList,FiPlay,FiTool,FiUser,FiUsers,FiX} from 'react-icons/fi'
+import {FiArrowRight,FiArrowUpRight,FiBookOpen,FiBriefcase,FiChevronLeft,FiChevronRight,FiCompass,FiFileText,FiHeadphones,FiList,FiMaximize2,FiPlay,FiTool,FiUser,FiUsers,FiX} from 'react-icons/fi'
 import CoverGrid from './CoverGrid'
 import WikiConstellation from './WikiConstellation'
+import MediaLightbox,{type LightboxState} from '../components/MediaLightbox'
 import {cvUrl} from '../data/profileLinks'
+import {cosplayEntries,driveVideoThumbnail,driveVideoViewUrl,type CosplayEntry,type CosplayMedia} from '../data/cosplays'
 
 const playgroundVideos = [
  {
@@ -32,9 +34,16 @@ const playgroundVideos = [
  }
 ]
 
-const urbexPhotos = Array.from({length:17},(_,i)=>({
+const urbexPhotos:CosplayMedia[] = Array.from({length:17},(_,i)=>({
+ kind:'photo' as const,
  src:'/urbex/urbex-'+String(i+1).padStart(2,'0')+'.jpg',
  alt:'Urban exploration photograph '+(i+1)
+}))
+
+const wh40kPhotos:CosplayMedia[] = Array.from({length:6},(_,i)=>({
+ kind:'photo' as const,
+ src:'/wh40k/wh40k-'+String(i+1).padStart(2,'0')+'.jpg',
+ alt:'Warhammer 40K Blood Angels miniature '+(i+1)
 }))
 
 const podcastsList = [
@@ -154,7 +163,53 @@ function VideoCarousel(){
  </div>
 }
 
-function UrbexCarousel(){
+function CosplayGalleryEntry({entry,onOpen}:{entry:CosplayEntry,onOpen:(state:LightboxState)=>void}){
+ const trackRef=useRef<HTMLDivElement>(null)
+ const scrollBy=(dir:number)=>{
+  const el=trackRef.current
+  if(!el)return
+  const step=Math.max(260,Math.round(el.clientWidth*.72))
+  el.scrollBy({left:dir*step,behavior:'smooth'})
+ }
+ let videoIdx=0
+ return <div id={'cosplay-'+entry.id} className="cosplay-entry">
+  <div className="cosplay-entry-head">
+   <div>
+    <h5>{entry.title}</h5>
+    <span className="photo-carousel-count">{entry.subtitle}</span>
+   </div>
+   <div className="carousel-arrows">
+    <button type="button" aria-label={'Scroll '+entry.title+' left'} onClick={()=>scrollBy(-1)}><FiChevronLeft aria-hidden="true"/></button>
+    <button type="button" aria-label={'Scroll '+entry.title+' right'} onClick={()=>scrollBy(1)}><FiChevronRight aria-hidden="true"/></button>
+   </div>
+  </div>
+  <div ref={trackRef} className="photo-carousel-track cosplay-track">
+   {entry.media.map((item,idx)=>{
+    if(item.kind==='photo'){
+     return <figure key={item.src} className="cosplay-slide cosplay-photo-slide">
+      <button type="button" className="media-expand-trigger" onClick={()=>onOpen({title:entry.title,items:entry.media,index:idx})} aria-label={'Expand '+item.alt}>
+       <img src={item.src} alt={item.alt} loading="lazy"/>
+       <span className="expand-hint" aria-hidden="true"><FiMaximize2/></span>
+      </button>
+     </figure>
+    }
+    videoIdx+=1
+    return <div key={item.fileId} className="cosplay-slide cosplay-video-slide">
+     <button type="button" className="cosplay-video-trigger" onClick={()=>onOpen({title:entry.title,items:entry.media,index:idx})} aria-label={'Play '+item.title}>
+      <img src={driveVideoThumbnail(item.fileId)} alt={item.title} loading="lazy"/>
+      <span className="play-badge" aria-hidden="true"><FiPlay/></span>
+      <span className="cosplay-video-badge">Video {videoIdx}</span>
+     </button>
+     <a className="cosplay-drive-link" href={driveVideoViewUrl(item.fileId)} target="_blank" rel="noreferrer" title="Open video in Google Drive">
+      Drive <FiArrowUpRight aria-hidden="true"/>
+     </a>
+    </div>
+   })}
+  </div>
+ </div>
+}
+
+function UrbexCarousel({onOpen}:{onOpen:(state:LightboxState)=>void}){
  const trackRef=useRef<HTMLDivElement>(null)
  const slide=(dir:number)=>{
   const el=trackRef.current
@@ -171,9 +226,12 @@ function UrbexCarousel(){
    </div>
   </div>
   <div className="photo-carousel-track" ref={trackRef}>
-   {urbexPhotos.map(photo=>
-    <figure className="photo-slide" key={photo.src}>
-     <img src={photo.src} alt={photo.alt} loading="lazy"/>
+   {urbexPhotos.map((photo,idx)=>
+    photo.kind==='photo'&&<figure className="photo-slide" key={photo.src}>
+     <button type="button" className="media-expand-trigger" onClick={()=>onOpen({title:'Urbex',items:urbexPhotos,index:idx})} aria-label={'Expand '+photo.alt}>
+      <img src={photo.src} alt={photo.alt} loading="lazy"/>
+      <span className="expand-hint" aria-hidden="true"><FiMaximize2/></span>
+     </button>
     </figure>
    )}
   </div>
@@ -218,7 +276,7 @@ function TeachingRailSection(){
  </section>
 }
 
-function InterestsSection({onJumpBooks}:{onJumpBooks?:()=>void}){
+function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,onOpenLightbox:(state:LightboxState)=>void}){
  return <section id="interests" className="about-section" aria-labelledby="interests-heading">
   <h2 id="interests-heading"><FiCompass aria-hidden="true"/> Interests</h2>
   <div className="interests-depth-grid">
@@ -356,12 +414,12 @@ function InterestsSection({onJumpBooks}:{onJumpBooks?:()=>void}){
      I collect <Ref to="https://www.warhammer.com/en-GB/shop/warhammer-40000/space-marines/blood-angels">Blood Angels</Ref>. I also just overall like the books, games, shows, everything about Warhammer 40K.
     </p>
     <div className="mini-photo-strip wh40k-strip">
-     <img src="/wh40k/wh40k-01.jpg" alt="Warhammer 40K Blood Angels miniature 1" loading="lazy"/>
-     <img src="/wh40k/wh40k-02.jpg" alt="Warhammer 40K Blood Angels miniature 2" loading="lazy"/>
-     <img src="/wh40k/wh40k-03.jpg" alt="Warhammer 40K Blood Angels miniature 3" loading="lazy"/>
-     <img src="/wh40k/wh40k-04.jpg" alt="Warhammer 40K Blood Angels miniature 4" loading="lazy"/>
-     <img src="/wh40k/wh40k-05.jpg" alt="Warhammer 40K Blood Angels miniature 5" loading="lazy"/>
-     <img src="/wh40k/wh40k-06.jpg" alt="Warhammer 40K Blood Angels miniature 6" loading="lazy"/>
+     {wh40kPhotos.map((photo,idx)=>
+      photo.kind==='photo'&&<button key={photo.src} type="button" className="media-expand-trigger wh40k-thumb-btn" onClick={()=>onOpenLightbox({title:'Warhammer 40K',items:wh40kPhotos,index:idx})} aria-label={'Expand '+photo.alt}>
+       <img src={photo.src} alt={photo.alt} loading="lazy"/>
+       <span className="expand-hint" aria-hidden="true"><FiMaximize2/></span>
+      </button>
+     )}
     </div>
     <div className="depth-link-row">
      <a href="https://warhammer40000.com/" target="_blank" rel="noreferrer">Warhammer 40,000 <FiArrowUpRight aria-hidden="true"/></a>
@@ -471,7 +529,7 @@ function InterestsSection({onJumpBooks}:{onJumpBooks?:()=>void}){
    <article id="urbex" className="depth-card">
     <h3>Urbex</h3>
     <p>My friends and I like to explore places, sometimes underground.</p>
-    <UrbexCarousel/>
+    <UrbexCarousel onOpen={onOpenLightbox}/>
     <div className="depth-link-row">
      <a href="https://www.youtube.com/watch?v=C5FuL1tFehA" target="_blank" rel="noreferrer">Visiting a large bunker <FiArrowUpRight aria-hidden="true"/></a>
     </div>
@@ -484,10 +542,10 @@ function InterestsSection({onJumpBooks}:{onJumpBooks?:()=>void}){
       <h4>Science-y experiments</h4>
       <VideoCarousel/>
      </section>
-     <section className="nonsense-sub">
+     <section className="nonsense-sub nonsense-sub-wide">
       <h4>Random constructions</h4>
       <p>For fun and glory.</p>
-      <div className="depth-media-list">
+      <div className="depth-media-list constructions-list">
        <Link className="depth-media-item" to="/projects/cloud-ceiling">
         <img src="https://drive.google.com/thumbnail?id=1az1BzbF2v3JRJIDW7bCgHGEONEuzxOJN&sz=w1000" alt="Cloud Ceiling" loading="lazy"/>
         <span><strong>Cloud Ceiling</strong><small>Projects</small></span>
@@ -503,14 +561,21 @@ function InterestsSection({onJumpBooks}:{onJumpBooks?:()=>void}){
        <Link to="/projects">All projects <FiArrowRight aria-hidden="true"/></Link>
       </div>
      </section>
-     <section className="nonsense-sub">
+     <section id="cosplay" className="nonsense-sub nonsense-sub-wide cosplay-section">
       <h4>Cosplay</h4>
-      <div className="depth-media-list">
-       <a className="depth-media-item cosplay-item" href="https://www.instagram.com/p/DVHZIMIDf9i" target="_blank" rel="noreferrer">
-        <img className="cosplay-thumb" src="/hidan-cosplay.webp" alt="Hidan cosplay" loading="lazy"/>
-        <span><strong>Hidan</strong><small>Instagram</small></span>
-        <FiArrowUpRight aria-hidden="true"/>
-       </a>
+      <div className="cosplay-entries">
+       <div id="cosplay-hidan" className="cosplay-entry cosplay-entry-link">
+        <div className="depth-media-list">
+         <a className="depth-media-item cosplay-item" href="https://www.instagram.com/p/DVHZIMIDf9i" target="_blank" rel="noreferrer">
+          <img className="cosplay-thumb" src="/hidan-cosplay.webp" alt="Hidan cosplay" loading="lazy"/>
+          <span><strong>Hidan</strong><small>Instagram</small></span>
+          <FiArrowUpRight aria-hidden="true"/>
+         </a>
+        </div>
+       </div>
+       {cosplayEntries.filter(c=>c.id!=='hidan').map(entry=>(
+        <CosplayGalleryEntry key={entry.id} entry={entry} onOpen={onOpenLightbox}/>
+       ))}
       </div>
      </section>
     </div>
@@ -555,7 +620,7 @@ function Toc({activeId,onJump,open,onClose}:{activeId:string,onJump:(id:string)=
    <nav className="about-toc">
     <div className="toc-head">
      <span className="toc-label">Contents</span>
-     <button type="button" className="toc-close" aria-label="Close contents" onClick={onClose}><FiX aria-hidden="true"/></button>
+     {open&&<button type="button" className="toc-close" aria-label="Close contents" onClick={onClose}><FiX aria-hidden="true"/></button>}
     </div>
     <ul>
      {tocItems.map(({id,label,sub})=>
@@ -576,6 +641,7 @@ export default function AboutStudies(){
  const booksRef=useRef<HTMLElement>(null)
  const [activeId,setActiveId]=useState('bio')
  const [tocOpen,setTocOpen]=useState(false)
+ const [lightbox,setLightbox]=useState<LightboxState|null>(null)
  const lockUntil=useRef(0)
 
  useEffect(()=>{
@@ -598,10 +664,22 @@ export default function AboutStudies(){
  }
 
  useEffect(()=>{
-  const part=Number(new URLSearchParams(search||location.search).get('part'))
+  const params=new URLSearchParams(search||location.search)
+  const part=Number(params.get('part'))
+  const section=params.get('section')
   const reader=document.getElementById('main')
   if(!reader)return
   const frame=requestAnimationFrame(()=>{
+   if(section){
+    const target=document.getElementById(section)
+    if(target){
+     const offset=window.innerWidth<=900?58:18
+     const top=reader.scrollTop+target.getBoundingClientRect().top-reader.getBoundingClientRect().top-offset
+     reader.scrollTo({top,behavior:'instant'})
+     setActiveId(section.startsWith('cosplay')?'nonsense':section)
+     return
+    }
+   }
    if(part===5&&booksRef.current){
     const offset=18
     const top=reader.scrollTop+booksRef.current.getBoundingClientRect().top-reader.getBoundingClientRect().top-offset
@@ -662,7 +740,7 @@ export default function AboutStudies(){
     <h2 id="bio-heading"><FiUser aria-hidden="true"/> Bio</h2>
     <BioProse/>
    </section>
-   <InterestsSection onJumpBooks={()=>jumpTo('books')}/>
+   <InterestsSection onJumpBooks={()=>jumpTo('books')} onOpenLightbox={setLightbox}/>
    <section ref={booksRef} id="books" className="about-section about-books" data-chapter="5" aria-labelledby="about-books-heading">
     <h2 id="about-books-heading"><FiBookOpen aria-hidden="true"/> My bookshelf</h2>
     <CoverGrid/>
@@ -670,5 +748,10 @@ export default function AboutStudies(){
    <WorkRailSection/>
    <TeachingRailSection/>
   </div>
+  <MediaLightbox
+   state={lightbox}
+   onClose={()=>setLightbox(null)}
+   onChange={index=>setLightbox(prev=>prev?{...prev,index}:null)}
+  />
  </div>
 }

@@ -73,7 +73,7 @@ export function shardLayer(canvas:HTMLCanvasElement){
   offset+=n
  }
  return {
-  prepare({chips}:Pattern,pixels:Uint8ClampedArray,w:number,h:number,unit:number,rate:number,speed:number){
+  prepare({chips}:Pattern,w:number,h:number,unit:number,rate:number,speed:number){
    if(gl.isContextLost())return
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    gl.viewport(0,0,w,h)
@@ -82,14 +82,15 @@ export function shardLayer(canvas:HTMLCanvasElement){
    const data=new Float32Array(chips.length*3*stride)
    let i=0,end=0
    for(const chip of chips){
-    const {x,y,offset,spin,drift,radius}=chip
+    const {x,y,spin,drift,radius,r,g,b}=chip
     const start=chip.start/rate,gravity=h*chip.gravity*speed*speed
     end=Math.max(end,start+Math.sqrt((h+radius+1-y)/gravity))
+    const rn=r/255,gn=g/255,bn=b/255
     for(const point of chip.vertices){
      data[i++]=point.x-x;data[i++]=point.y-y
      data[i++]=x;data[i++]=y
      data[i++]=start;data[i++]=spin;data[i++]=drift;data[i++]=gravity
-     data[i++]=pixels[offset]/255;data[i++]=pixels[offset+1]/255;data[i++]=pixels[offset+2]/255
+     data[i++]=rn;data[i++]=gn;data[i++]=bn
     }
    }
    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)

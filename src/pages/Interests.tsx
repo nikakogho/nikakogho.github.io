@@ -4,6 +4,7 @@ import {FiArrowUpRight,FiArrowRight,FiChevronDown,FiPlay} from 'react-icons/fi'
 import {TbAtom2,TbBrain,TbFlask,TbMathFunction,TbLeaf,TbSettings,TbCpu,TbDna,TbHexagons,TbCircuitCell,TbRobot,TbRocket,TbWorld} from 'react-icons/tb'
 import {readingList} from '../data/readingList'
 import {bookCovers} from '../data/bookCovers'
+import {cosplayEntries} from '../data/cosplays'
 import './interests.css'
 
 const presentAllBooks:CollageArt[] = readingList[0].titles
@@ -100,6 +101,26 @@ function pickCollage(pool:readonly CollageArt[],large=false):CollageShot[]{
  })
 }
 
+const nonsenseMain:Card[]=[
+ {title:'Playground of Tomorrow',by:'YouTube',url:channel,image:'/aperture.webp'},
+ {title:'Projects',by:'Builds & experiments',url:'/projects',image:cloudCover}
+]
+
+const cosplayArmCoords:Record<string,[number,number,string]>={
+ hidan:[81,58,'#ffb7a3'],
+ scorpion:[83,74,'#ffd166'],
+ 'skeleton-ninja':[80,89,'#c9d6e8']
+}
+
+function pickCosplayThumbs():Record<string,string>{
+ const out:Record<string,string>={}
+ for(const entry of cosplayEntries){
+  const photos=entry.media.filter((m):m is {kind:'photo',src:string,alt:string}=>m.kind==='photo')
+  out[entry.id]=photos.length>1?photos[Math.floor(Math.random()*photos.length)].src:entry.thumb
+ }
+ return out
+}
+
 const paths:Record<string,Card[]>={
  trans:[
   {title:'Story of My (Failed) Magnet Implants',by:'YouTube',url:video,image:'/hand.webp'},
@@ -108,12 +129,7 @@ const paths:Record<string,Card[]>={
  worlds:[culture,
  {title:'Fun Theory',by:'Eliezer Yudkowsky',url:'https://www.lesswrong.com/posts/K4aGvLnHvYgX9pZHS/the-fun-theory-sequence',image:'/covers/fun-theory.png'},
  {title:'Deep Utopia',by:'Nick Bostrom',url:'https://nickbostrom.com/deep-utopia/',image:'/covers/deep-utopia.jpeg'},better],
- means:[alignment,better],
- nonsense:[
-  {title:'Playground of Tomorrow',by:'YouTube',url:channel,image:'/aperture.webp'},
-  {title:'Projects',by:'Builds & experiments',url:'/projects',image:cloudCover},
-  {title:'Cosplay',by:'Hidan · Instagram',url:'https://www.instagram.com/p/DVHZIMIDf9i',image:'/hidan-cosplay.webp'}
- ]
+ means:[alignment,better]
 }
 
 // Colors match graphHelper.tsx / nexus-graph.json; coords are [x%, y%] around each hub.
@@ -161,7 +177,7 @@ function Cloud({seed,compact=false}:{seed:number,compact?:boolean}){
 
 type SubLine={main:string,fibre:string,color:string,index:number}
 
-function Branches({origin,topic}:{origin:HTMLElement,topic:string}){
+function Branches({origin,topic,cosplayThumbs}:{origin:HTMLElement,topic:string,cosplayThumbs?:Record<string,string>}){
  const root=useRef<HTMLDivElement>(null)
  const [lines,setLines]=useState<string[][]>([])
  const [subLines,setSubLines]=useState<SubLine[]>([])
@@ -174,11 +190,11 @@ function Branches({origin,topic}:{origin:HTMLElement,topic:string}){
    const start=bounds[bounds.length-1]
    const x=start.right-rect.left,y=start.bottom-rect.top-1
    const neighbours=Array.from(origin.closest('ul')!.querySelectorAll('.thread'))
-   const selector=topic==='wiki'?'.wiki-hub':'.portal'
+   const selector=topic==='wiki'?'.wiki-hub':topic==='nonsense'?'.nonsense-main-node':'.portal'
    const ends=Array.from(box.querySelectorAll(selector))
    setLines(ends.map((card,i)=>{
     const b=card.getBoundingClientRect()
-    const end=b.left-rect.left+(topic==='wiki'?14:24)
+    const end=b.left-rect.left+(topic==='wiki'||topic==='nonsense'?14:24)
     const cy=b.top-rect.top+b.height/2
     const edges=neighbours.flatMap(a=>Array.from(a.getClientRects()))
      .filter(r=>r.bottom-rect.top>=Math.min(y,cy)-28&&r.top-rect.top<=Math.max(y,cy)+28)
@@ -217,13 +233,31 @@ function Branches({origin,topic}:{origin:HTMLElement,topic:string}){
      })
     })
     setSubLines(secondary)
+   }else if(topic==='nonsense'){
+    const secondary:SubLine[]=[]
+    const hub=box.querySelector('.cosplay-hub')?.getBoundingClientRect()
+    if(hub){
+     const sx=hub.right-rect.left-12,sy=hub.top-rect.top+hub.height/2
+     box.querySelectorAll<HTMLElement>('.cosplay-leaf').forEach((leaf,li)=>{
+      const lb=leaf.getBoundingClientRect()
+      const ex=lb.left-rect.left+12,ey=lb.top-rect.top+lb.height/2
+      const dx=ex-sx,dy=ey-sy
+      const bow=(li-1)*18+Math.sin(seed+li*7)*5
+      const c1x=sx+dx*.42,c1y=sy+dy*.18+bow
+      const c2x=sx+dx*.66,c2y=ey-dy*.14-bow*.5
+      const main='M'+sx+' '+sy+' C'+c1x+' '+c1y+' '+c2x+' '+c2y+' '+ex+' '+ey
+      const fibre='M'+sx+' '+sy+' C'+c1x+' '+(c1y+7)+' '+c2x+' '+(c2y-7)+' '+ex+' '+ey
+      secondary.push({main,fibre,color:leaf.dataset.color||'#ffb7a3',index:li})
+     })
+    }
+    setSubLines(secondary)
    }else{
     setSubLines([])
    }
   }
   const observer=new ResizeObserver(measure)
   observer.observe(box);observer.observe(origin.parentElement!)
-  box.querySelectorAll('.portal,.wiki-hub,.wiki-leaf').forEach(card=>observer.observe(card))
+  box.querySelectorAll('.portal,.wiki-hub,.wiki-leaf,.nonsense-main-node,.cosplay-leaf').forEach(card=>observer.observe(card))
   measure()
   return ()=>observer.disconnect()
  },[origin,seed,topic])
@@ -269,6 +303,30 @@ function Branches({origin,topic}:{origin:HTMLElement,topic:string}){
      </div>
     })}
    </div>}
+   {topic==='nonsense'&&<div className="nonsense-tree">
+    {nonsenseMain.map(({title,url,image,by},i)=>{
+     const external=url.startsWith('https')
+     const content=<><Cloud seed={seed+i}/><img src={image} alt=""/><span><strong>{title}</strong><small>{by}</small></span>{external?<FiArrowUpRight/>:<FiArrowRight/>}</>
+     const style={left:(i===0?62:64)+'%',top:(i===0?18:40)+'%','--i':i} as CSSProperties
+     return external
+      ?<a className="portal nonsense-main-node nonsense-card" style={style} key={url} href={url} target="_blank" rel="noreferrer">{content}</a>
+      :<Link className="portal nonsense-main-node nonsense-card" style={style} key={url} to={url}>{content}</Link>
+    })}
+    <Link className="portal nonsense-main-node cosplay-hub" style={{left:'55%',top:'73%','--i':2} as CSSProperties} to="/about?section=cosplay">
+     <Cloud seed={seed+17} compact/>
+     <strong>Cosplay</strong>
+     <FiArrowRight/>
+    </Link>
+    {cosplayEntries.map((entry,li)=>{
+     const [lx,ly,color]=cosplayArmCoords[entry.id]||[80,74,'#ffb7a3']
+     const thumb=cosplayThumbs?.[entry.id]||entry.thumb
+     const style={left:lx+'%',top:ly+'%','--c':color,'--i':li+3} as CSSProperties
+     const inner=<><Cloud seed={seed+31+li*9} compact/><img src={thumb} alt={entry.title}/><span><strong>{entry.title}</strong><small>{entry.subtitle}</small></span>{entry.href?<FiArrowUpRight/>:<FiArrowRight/>}</>
+     return entry.href
+      ?<a key={entry.id} className="portal cosplay-leaf" data-color={color} style={style} href={entry.href} target="_blank" rel="noreferrer">{inner}</a>
+      :<Link key={entry.id} className="portal cosplay-leaf" data-color={color} style={style} to={'/about?section=cosplay-'+entry.id}>{inner}</Link>
+    })}
+   </div>}
    {paths[topic]?.map(({title,url,image,by},i)=>{
     const external=url.startsWith('https')
     const content=<><Cloud seed={seed+i}/><img src={image} alt=""/><span><strong>{title}</strong><small>{by}</small></span>{topic==='trans'?<FiPlay/>:external?<FiArrowUpRight/>:<FiArrowRight/>}</>
@@ -281,6 +339,28 @@ function Branches({origin,topic}:{origin:HTMLElement,topic:string}){
 }
 
 function TouchDrawer({topic}:{topic:string}){
+ if(topic==='nonsense'){
+  return <div className="touch-drawer" role="region" aria-label="Nonsense projects">
+   <div className="touch-cards">
+    {nonsenseMain.map(({title,url,image,by})=>{
+     const external=url.startsWith('https')
+     const body=<><img src={image} alt="" loading="lazy"/><span><strong>{title}</strong><small>{by}</small></span>{external?<FiArrowUpRight/>:<FiArrowRight/>}</>
+     return external
+      ?<a className="touch-card" key={url} href={url} target="_blank" rel="noreferrer">{body}</a>
+      :<Link className="touch-card" key={url} to={url}>{body}</Link>
+    })}
+   </div>
+   <span className="touch-sublabel">Cosplay</span>
+   <div className="touch-cards">
+    {cosplayEntries.map(entry=>{
+     const body=<><img src={entry.thumb} alt={entry.title} loading="lazy"/><span><strong>{entry.title}</strong><small>{entry.subtitle}</small></span>{entry.href?<FiArrowUpRight/>:<FiArrowRight/>}</>
+     return entry.href
+      ?<a className="touch-card" key={entry.id} href={entry.href} target="_blank" rel="noreferrer">{body}</a>
+      :<Link className="touch-card" key={entry.id} to={'/about?section=cosplay-'+entry.id}>{body}</Link>
+    })}
+   </div>
+  </div>
+ }
  if(paths[topic]){
   return <div className="touch-drawer" role="region" aria-label="Related destinations">
    <div className="touch-cards">
@@ -360,6 +440,7 @@ export default function Interests(){
  )
  const [collage,setCollage]=useState<{id:number,topic:string,shots:CollageShot[]}>(()=>({id:0,topic:'battle',shots:pickCollage(battleArt,true)}))
  const [sciRoll,setSciRoll]=useState<{id:number,shots:CollageShot[]}>(()=>({id:0,shots:pickSciFiCovers()}))
+ const [cosplayThumbs,setCosplayThumbs]=useState<Record<string,string>>(()=>pickCosplayThumbs())
  const root=useRef<HTMLDivElement>(null)
  const timer=useRef<number|undefined>(undefined)
  const pending=useRef<number|undefined>(undefined)
@@ -408,6 +489,9 @@ export default function Interests(){
    if(!id){setActive(null);return}
    if((id==='battle'||id==='urbex')&&(refresh||topic!==id)){
     setCollage(prev=>({id:prev.id+1,topic:id,shots:pickCollage(id==='battle'?battleArt:urbexArt,id==='battle')}))
+   }
+   if(id==='nonsense'&&(refresh||topic!==id)){
+    setCosplayThumbs(pickCosplayThumbs())
    }
    setActive({topic:id,origin:e.currentTarget})
   }
@@ -543,7 +627,7 @@ export default function Interests(){
       </figure>
      )}
     </div>:
-    <Branches key={topic} {...active}/>}
+    <Branches key={topic} {...active} cosplayThumbs={cosplayThumbs}/>}
   </div>}
  </div>
 }

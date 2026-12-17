@@ -37,7 +37,10 @@ All active homepage paintings are converted to WebP (`public/<name>.webp` for de
 | `public/wh40k/wh40k-01.jpg` – `wh40k-06.jpg` | Warhammer 40K Blood Angels collection (Home hover + About Me) | Personal photographs (downloaded from author's Google Drive) | Compressed JPEG | Author-owned |
 | `public/urbex/urbex-01.jpg` – `urbex-17.jpg` | Urban exploration gallery (Home hover + About Me carousel) | Personal photographs (downloaded from author's Google Drive) | Compressed JPEG | Author-owned |
 | `public/hand.webp` | Magnet implants video thumbnail | Author's YouTube video (`UWJwksQClcM`) | WebP re-encode | Author-owned |
-| `public/hidan-cosplay.webp` | About Me → Nonsense projects → Cosplay thumbnail | Personal photograph | WebP re-encode | Author-owned |
+| `public/hidan-cosplay.webp` | About Me → Nonsense projects → Cosplay (Hidan) & Home tentacle | Personal photograph | WebP re-encode | Author-owned |
+| `public/cosplay/scorpion-01.webp` – `scorpion-04.webp` | About Me → Cosplay (Scorpion) & Home tentacle | Personal photographs (downloaded from author's Google Drive) | Compressed WebP (max 1400px) | Author-owned |
+| `public/cosplay/skeleton-ninja-01.webp` – `skeleton-ninja-03.webp` | About Me → Cosplay (Skeleton Ninja) & Home tentacle | Personal photographs (downloaded from author's Google Drive) | Compressed WebP (max 1400px) | Author-owned |
+| Google Drive `/preview` iframes & `/thumbnail` posters (10 Skeleton Ninja videos) | About Me → Cosplay (Skeleton Ninja) click-to-play video carousel | Personal videos streamed directly from author's Google Drive (not stored in repo) | Streamed on demand | Author-owned |
 | `https://i.ytimg.com/vi/...` | Thumbnails for author's YouTube videos (`EU_obsIUCwc`, `wJSxviBw5n4`, `1cJKEKF63jg`) | Author's YouTube channel (`@Playground_Of_Tomorrow`) | Hotlinked from YouTube CDN | Author-owned |
 | `https://drive.google.com/thumbnail?id=1az1BzbF2v3JRJIDW7bCgHGEONEuzxOJN&sz=w2000` | Cloud Ceiling project cover image | Author's Google Drive | Hotlinked | Author-owned |
 

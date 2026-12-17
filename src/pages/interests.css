@@ -36,9 +36,9 @@
 .battle .battle-card img{max-width:clamp(280px,27vw,430px);max-height:clamp(240px,40vh,390px)}
 @keyframes battle-drop{from{opacity:0;transform:translate(-50%,-46%) rotate(var(--start)) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) rotate(var(--angle)) scale(1)}}
 .filaments{overflow:visible;filter:drop-shadow(0 0 5px var(--light))}
-.wiki .filaments{filter:none}
-.wiki .filaments .main-tendril{filter:drop-shadow(0 0 5px var(--light))}
-.wiki .filaments .sub-tendril{filter:drop-shadow(0 0 5px var(--c))}
+.wiki .filaments,.nonsense .filaments{filter:none}
+.wiki .filaments .main-tendril,.nonsense .filaments .main-tendril{filter:drop-shadow(0 0 5px var(--light))}
+.wiki .filaments .sub-tendril,.nonsense .filaments .sub-tendril{filter:drop-shadow(0 0 5px var(--c))}
 .filaments path{stroke:var(--light);fill:none;stroke-width:2.1;stroke-dasharray:1;animation:reach .65s ease-out;stroke-linecap:round}
 .filaments .aura{opacity:.28;stroke-width:7}
 .filaments .fibre{opacity:.72;stroke-width:1;animation-duration:.85s}
@@ -76,7 +76,35 @@
 .scifi-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .scifi-cover img[src*="do-androids"]{object-view-box:inset(3.5% 5.8% 4% 6%)}
 .rational .destinations{left:45%;top:65%}
-.nonsense .destinations{left:48%;top:52%}
+.nonsense .destinations{position:absolute;inset:0;width:auto;top:0;transform:none;display:block;pointer-events:none}
+.nonsense-tree{position:absolute;inset:0;pointer-events:none}
+.portal.nonsense-card,.portal.cosplay-hub,.portal.cosplay-leaf{position:absolute;pointer-events:auto}
+.portal.nonsense-card{
+ width:min(28vw,420px);transform:translate(-50%,-50%) rotate(-1.5deg);left:auto;z-index:2
+}
+.portal.nonsense-card:nth-child(2){transform:translate(-50%,-50%) rotate(1.5deg)}
+.portal.cosplay-hub{
+ width:max-content;padding:1.2vh 1.6vw;gap:.65em;white-space:nowrap;
+ transform:translate(-50%,-50%) rotate(-1.6deg);left:auto;z-index:2
+}
+.portal.cosplay-hub strong{font-size:clamp(21px,1.9vw,32px)}
+.portal.cosplay-leaf{
+ --light:var(--c);
+ width:clamp(205px,18vw,275px);
+ padding:.85vh 1.1vw;gap:.8vw;left:auto;z-index:2;
+ transform:translate(-50%,-50%) rotate(-1.5deg);
+ animation:veil .34s ease-out backwards;
+ animation-delay:calc(.26s + var(--i,0)*45ms);
+ transition:transform .2s
+}
+.portal.cosplay-leaf:nth-of-type(even){transform:translate(-50%,-50%) rotate(1.6deg)}
+.portal.cosplay-leaf:hover,.portal.cosplay-leaf:focus-visible{transform:translate(-50%,-50%) scale(1.04);z-index:4}
+.portal.cosplay-leaf .nebula{inset:-14% -5%;width:110%;height:128%;color:var(--c)}
+.portal.cosplay-leaf .vapour{opacity:.78;stroke-width:9}
+.portal.cosplay-leaf .billows{fill:color-mix(in srgb,var(--c) 12%,#091119)}
+.portal.cosplay-leaf img{width:clamp(42px,3.8vw,58px);height:clamp(54px,7.2vh,76px);object-fit:cover;object-position:50% 25%;border-radius:4px;flex:none}
+.portal.cosplay-leaf strong{font-size:clamp(17px,1.35vw,23px);line-height:1.12}
+.portal.cosplay-leaf small{font-size:clamp(11px,.85vw,13.5px);margin-top:.25em}
 .portal{display:flex;align-items:center;gap:1.15vw;position:relative;padding:1.2vh 2vw;isolation:isolate;color:#fff7e9;line-height:1.2;animation:veil .36s ease-out backwards;animation-delay:calc(.18s + var(--i,0)*55ms);transform:rotate(-2deg);text-shadow:0 1px 4px #03111f}
 .portal:nth-child(even){transform:rotate(2deg);left:4vw}
 .portal:nth-child(3){transform:rotate(-1deg);left:2.3vw}
@@ -134,7 +162,9 @@
  .trans .destinations{left:52%;width:36vw}
  .rational .destinations{left:48%}
  .scifi-scatter{--cover-w:clamp(94px,10.4vw,136px)}
- .worlds .destinations,.means .destinations,.nonsense .destinations{left:54%;width:36vw}
+ .worlds .destinations,.means .destinations{left:54%;width:36vw}
+ .portal.nonsense-card{width:min(34vw,380px)}
+ .portal.cosplay-leaf{width:clamp(175px,21vw,235px);padding:.7vh .9vw}
  .portal:nth-child(even){left:2vw}
  .dream .reverie{left:70%}
  .battle-card img{max-width:clamp(165px,21vw,260px);max-height:clamp(145px,29vh,250px)}

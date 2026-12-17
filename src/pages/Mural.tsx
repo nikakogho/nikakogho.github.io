@@ -187,7 +187,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
    const {width:w,height:h}=element
    const mesh=fracture(w,h,scene!.pixels,hit,compact)
    if(!compact&&layer===null)layer=shardLayer(overlay.current!)
-   const drawBatch=layer?.prepare(mesh,scene!.pixels,w,h,w/element.clientWidth,releaseRate,fallSpeed)
+   const drawBatch=layer?.prepare(mesh,w,h,w/element.clientWidth,releaseRate,fallSpeed)
    return {...mesh,drawBatch}
   }
   let pool:number[]=[],next:number|undefined
@@ -344,9 +344,12 @@ export default function Mural({onChange,onBreak,description}:{description:string
     const repaint=!drawBatch||released<chips.length
     if(repaint)c.drawImage(target.surface,0,0)
     if(released<chips.length&&chips[released].start<=t){
-     const holes=new Path2D()
-     while(released<chips.length&&chips[released].start<=t)holes.addPath(chips[released++].path)
-     glass.fill(holes);glass.stroke(holes)
+     glass.beginPath()
+     while(released<chips.length&&chips[released].start<=t){
+      const [p0,p1,p2]=chips[released++].vertices
+      glass.moveTo(p0.x,p0.y);glass.lineTo(p1.x,p1.y);glass.lineTo(p2.x,p2.y);glass.closePath()
+     }
+     glass.fill();glass.stroke()
     }
     if(released<chips.length)c.drawImage(pane,0,0)
     const active=drawBatch?.(t/releaseRate,released)
@@ -358,7 +361,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
     if(!repaint)c.drawImage(target.surface,0,0)
     // Let the last shard clear the bottom independently of the fracture wave.
     let falling=false
-    for(const {start,path,x,y,radius,spin,drift,gravity,color} of chips){
+    for(const {start,vertices:[p0,p1,p2],x,y,radius,spin,drift,gravity,r,g,b:bl} of chips){
      // Keep spin and lateral drift independent of vertical fall speed.
      const age=(t-start)/releaseRate
      if(age<0)break
@@ -368,11 +371,13 @@ export default function Mural({onChange,onBreak,description}:{description:string
      falling=true
      const {a,b,u,v,glint}=poses[2048+Math.round(2048*age*spin)]
      c.setTransform(a,b,u,v,x+drift*age-a*x-u*y,bottomY-b*x-v*y)
-     c.fillStyle=color
-     c.fill(path)
+     c.beginPath()
+     c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.lineTo(p2.x,p2.y);c.closePath()
+     c.fillStyle='rgb('+r+','+g+','+bl+')'
+     c.fill()
      if(glint||!compact){
       c.strokeStyle=glint?'#f1f9ff90':'#f1f9ff2e'
-      c.stroke(path)
+      c.stroke()
      }
     }
     c.resetTransform()

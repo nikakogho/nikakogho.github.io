@@ -21,10 +21,17 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
   const p={x:(.05+.9*Math.random())*w,y:(.05+.9*Math.random())*h}
   if(origins.every(q=>lengthBetween(p,q)>.17*Math.min(w,h)))origins.push(p)
  }
- const chips:{path:Path2D,vertices:Point[],x:number,y:number,radius:number,start:number,spin:number,gravity:number,drift:number,color:string,offset:number}[]=[]
+ const chips:{vertices:[Point,Point,Point],x:number,y:number,radius:number,start:number,spin:number,gravity:number,drift:number,r:number,g:number,b:number}[]=[]
  const impacts=new Path2D(),cracks=new Path2D(),hairlines=new Path2D()
  const step=Math.max(w,h)/(compact?18:24)
+ const depth=compact?1:3
  const strikes:{x:number,y:number,core:number}[]=[]
+ const maxX=w-1,maxY=h-1
+ function sampleChannel(px:number,py:number){
+  const cx=px<0?0:px>maxX?maxX:px|0
+  const cy=py<0?0:py>maxY?maxY:py|0
+  return 4*(cy*w+cx)
+ }
  for(const origin of origins){
   // Adjacent impact patterns meet at their perpendicular bisector.
   const cuts=[(p:Point)=>p.x,(p:Point)=>w-p.x,(p:Point)=>p.y,(p:Point)=>h-p.y]
@@ -45,33 +52,38 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
    for(let i=1;i<points.length-1;i++){
     const a=points[0],b=points[i],d=points[i+1]
     if(Math.abs((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x))<.1)continue
-    bisect(a,b,d,!compact)
+    bisect(a,b,d,depth)
    }
   }
-  function bisect(a:Point,b:Point,d:Point,again:boolean){
-    // Bisect the longest edge to avoid creating unnecessarily thin shards.
-    const ab=lengthBetween(a,b),bd=lengthBetween(b,d),da=lengthBetween(d,a)
-    if(bd>ab&&bd>=da)[a,b,d]=[b,d,a]
-    else if(da>ab)[a,b,d]=[d,a,b]
-    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}
-    if(again){
-     bisect(a,mid,d,false)
-     bisect(mid,b,d,false)
-    }else{
-     addShard(a,mid,d)
-     addShard(mid,b,d)
-    }
+  function bisect(a:Point,b:Point,d:Point,levels:number){
+   // Bisect the longest edge so each leaf shard stays well-proportioned.
+   const ab=lengthBetween(a,b),bd=lengthBetween(b,d),da=lengthBetween(d,a)
+   if(bd>ab&&bd>=da)[a,b,d]=[b,d,a]
+   else if(da>ab)[a,b,d]=[d,a,b]
+   const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}
+   if(levels>1){
+    bisect(a,mid,d,levels-1)
+    bisect(mid,b,d,levels-1)
+   }else{
+    addShard(a,mid,d)
+    addShard(mid,b,d)
+   }
   }
   function addShard(a:Point,b:Point,d:Point){
-    const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3
-    const radius=Math.max(...[a,b,d].map(p=>lengthBetween(p,{x,y})))
-    const offset=4*(Math.floor(y)*w+Math.floor(x))
-    const color='rgb('+pixels[offset]+','+pixels[offset+1]+','+pixels[offset+2]+')'
-    const path=new Path2D()
-    path.moveTo(a.x,a.y);path.lineTo(b.x,b.y);path.lineTo(d.x,d.y);path.closePath()
-    const start=lengthBetween(origin,{x,y})
-    chips.push({path,vertices:[a,b,d],offset,x,y,radius,start,color,spin:Math.random()-.5,
-     drift:(Math.random()-.5)*step*1.5,gravity:.74+Math.random()*.28})
+   const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3
+   const radius=Math.max(lengthBetween(a,{x,y}),lengthBetween(b,{x,y}),lengthBetween(d,{x,y}))
+   // Average 4 interior samples unique to this leaf triangle (centroid + 3 vertex-insets)
+   // so every bisected shard matches its exact piece of the painting.
+   const o0=sampleChannel(x,y)
+   const o1=sampleChannel((x+a.x)*.5,(y+a.y)*.5)
+   const o2=sampleChannel((x+b.x)*.5,(y+b.y)*.5)
+   const o3=sampleChannel((x+d.x)*.5,(y+d.y)*.5)
+   const r=(pixels[o0]+pixels[o1]+pixels[o2]+pixels[o3])>>2
+   const g=(pixels[o0+1]+pixels[o1+1]+pixels[o2+1]+pixels[o3+1])>>2
+   const bl=(pixels[o0+2]+pixels[o1+2]+pixels[o2+2]+pixels[o3+2])>>2
+   const start=lengthBetween(origin,{x,y})
+   chips.push({vertices:[a,b,d],x,y,radius,start,r,g,b:bl,spin:Math.random()-.5,
+    drift:(Math.random()-.5)*step*1.5,gravity:.74+Math.random()*.28})
   }
   const spokes=(compact?23:34)+Math.floor(Math.random()*10)
   const rotation=Math.random()*tau
