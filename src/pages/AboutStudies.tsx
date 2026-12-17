@@ -153,7 +153,7 @@ function VideoCarousel(){
    {playgroundVideos.map(v=>
     <a key={v.id} className="video-slide" href={v.url} target="_blank" rel="noreferrer">
      <div className="video-thumb">
-      <img src={v.thumb} alt={v.title} loading="lazy"/>
+      <img src={v.thumb} alt={v.title} loading="lazy" decoding="async"/>
       <span className="play-badge" aria-hidden="true"><FiPlay/></span>
      </div>
      <strong>{v.title}</strong>
@@ -188,7 +188,7 @@ function CosplayGalleryEntry({entry,onOpen}:{entry:CosplayEntry,onOpen:(state:Li
     if(item.kind==='photo'){
      return <figure key={item.src} className="cosplay-slide cosplay-photo-slide">
       <button type="button" className="media-expand-trigger" onClick={()=>onOpen({title:entry.title,items:entry.media,index:idx})} aria-label={'Expand '+item.alt}>
-       <img src={item.src} alt={item.alt} loading="lazy"/>
+       <img src={item.src} alt={item.alt} loading="lazy" decoding="async"/>
        <span className="expand-hint" aria-hidden="true"><FiMaximize2/></span>
       </button>
      </figure>
@@ -196,7 +196,7 @@ function CosplayGalleryEntry({entry,onOpen}:{entry:CosplayEntry,onOpen:(state:Li
     videoIdx+=1
     return <div key={item.fileId} className="cosplay-slide cosplay-video-slide">
      <button type="button" className="cosplay-video-trigger" onClick={()=>onOpen({title:entry.title,items:entry.media,index:idx})} aria-label={'Play '+item.title}>
-      <img src={driveVideoThumbnail(item.fileId)} alt={item.title} loading="lazy"/>
+      <img src={driveVideoThumbnail(item.fileId)} alt={item.title} loading="lazy" decoding="async"/>
       <span className="play-badge" aria-hidden="true"><FiPlay/></span>
       <span className="cosplay-video-badge">Video {videoIdx}</span>
      </button>
@@ -229,7 +229,7 @@ function UrbexCarousel({onOpen}:{onOpen:(state:LightboxState)=>void}){
    {urbexPhotos.map((photo,idx)=>
     photo.kind==='photo'&&<figure className="photo-slide" key={photo.src}>
      <button type="button" className="media-expand-trigger" onClick={()=>onOpen({title:'Urbex',items:urbexPhotos,index:idx})} aria-label={'Expand '+photo.alt}>
-      <img src={photo.src} alt={photo.alt} loading="lazy"/>
+      <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async"/>
       <span className="expand-hint" aria-hidden="true"><FiMaximize2/></span>
      </button>
     </figure>
@@ -291,7 +291,7 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
     <div className="showcase-video-grid">
      <a className="showcase-video-card" href="https://www.youtube.com/watch?v=UWJwksQClcM" target="_blank" rel="noreferrer">
       <div className="video-thumb">
-       <img src="/hand.webp" alt="Story of My (Failed) Magnet Implants" loading="lazy"/>
+       <img src="/hand.webp" alt="Story of My (Failed) Magnet Implants" loading="lazy" decoding="async"/>
        <span className="play-badge" aria-hidden="true"><FiPlay/></span>
       </div>
       <div className="showcase-video-meta">
@@ -301,7 +301,7 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
      </a>
      <a className="showcase-video-card" href="https://www.youtube.com/watch?v=EU_obsIUCwc" target="_blank" rel="noreferrer">
       <div className="video-thumb">
-       <img src="https://i.ytimg.com/vi/EU_obsIUCwc/hqdefault.jpg" alt="Using focus to grow trees" loading="lazy"/>
+       <img src="https://i.ytimg.com/vi/EU_obsIUCwc/hqdefault.jpg" alt="Using focus to grow trees" loading="lazy" decoding="async"/>
        <span className="play-badge" aria-hidden="true"><FiPlay/></span>
       </div>
       <div className="showcase-video-meta">
@@ -342,23 +342,23 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
     </div>
     <div className="depth-chip-grid">
      <a className="depth-mini-card" href="https://www.hachettebookgroup.com/series/culture/" target="_blank" rel="noreferrer">
-      <img src="/covers/culture-series-consider-phleba.jpeg" alt="" loading="lazy"/>
+      <img src="/covers/culture-series-consider-phleba.jpeg" alt="" loading="lazy" decoding="async"/>
       <span><strong>The Culture</strong><small>Iain M. Banks</small></span>
      </a>
      <a className="depth-mini-card" href="https://www.lesswrong.com/posts/K4aGvLnHvYgX9pZHS/the-fun-theory-sequence" target="_blank" rel="noreferrer">
-      <img src="/covers/fun-theory.png" alt="" loading="lazy"/>
+      <img src="/covers/fun-theory.png" alt="" loading="lazy" decoding="async"/>
       <span><strong>Fun Theory</strong><small>Eliezer Yudkowsky</small></span>
      </a>
      <a className="depth-mini-card" href="https://nickbostrom.com/deep-utopia/" target="_blank" rel="noreferrer">
-      <img src="/covers/deep-utopia.jpeg" alt="" loading="lazy"/>
+      <img src="/covers/deep-utopia.jpeg" alt="" loading="lazy" decoding="async"/>
       <span><strong>Deep Utopia</strong><small>Nick Bostrom</small></span>
      </a>
      <a className="depth-mini-card" href="https://www.forethought.org/research/introducing-better-futures" target="_blank" rel="noreferrer">
-      <img src="/ink-study.webp" alt="" loading="lazy"/>
+      <img src="/ink-study.webp" alt="" loading="lazy" decoding="async"/>
       <span><strong>Better Futures</strong><small>Forethought</small></span>
      </a>
      <Link className="depth-mini-card" to="/nexus/notes/horizon/ai/ai-alignment/ai-alignment">
-      <img src="/lattice.webp" alt="" loading="lazy"/>
+      <img src="/lattice.webp" alt="" loading="lazy" decoding="async"/>
       <span><strong>AI alignment</strong><small>Nexus notes</small></span>
      </Link>
     </div>
@@ -400,7 +400,7 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
      </ul>
     </div>
     <div className="depth-banner-art">
-     <img src="/dream-underwater.webp" alt="Dreaming self floating underwater" loading="lazy"/>
+     <img src="/dream-underwater.webp" alt="Dreaming self floating underwater" loading="lazy" decoding="async"/>
     </div>
     <div className="depth-link-row">
      <a href="https://www.facebook.com/groups/luciddreamingPLANIT/" target="_blank" rel="noreferrer">PLANIT group <FiArrowUpRight aria-hidden="true"/></a>
@@ -416,7 +416,7 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
     <div className="mini-photo-strip wh40k-strip">
      {wh40kPhotos.map((photo,idx)=>
       photo.kind==='photo'&&<button key={photo.src} type="button" className="media-expand-trigger wh40k-thumb-btn" onClick={()=>onOpenLightbox({title:'Warhammer 40K',items:wh40kPhotos,index:idx})} aria-label={'Expand '+photo.alt}>
-       <img src={photo.src} alt={photo.alt} loading="lazy"/>
+       <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async"/>
        <span className="expand-hint" aria-hidden="true"><FiMaximize2/></span>
       </button>
      )}
@@ -547,7 +547,7 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
       <p>For fun and glory.</p>
       <div className="depth-media-list constructions-list">
        <Link className="depth-media-item" to="/projects/cloud-ceiling">
-        <img src="https://drive.google.com/thumbnail?id=1az1BzbF2v3JRJIDW7bCgHGEONEuzxOJN&sz=w1000" alt="Cloud Ceiling" loading="lazy"/>
+        <img src="https://drive.google.com/thumbnail?id=1az1BzbF2v3JRJIDW7bCgHGEONEuzxOJN&sz=w1000" alt="Cloud Ceiling" loading="lazy" decoding="async"/>
         <span><strong>Cloud Ceiling</strong><small>Projects</small></span>
         <FiArrowRight aria-hidden="true"/>
        </Link>
@@ -567,7 +567,7 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
        <div id="cosplay-hidan" className="cosplay-entry cosplay-entry-link">
         <div className="depth-media-list">
          <a className="depth-media-item cosplay-item" href="https://www.instagram.com/p/DVHZIMIDf9i" target="_blank" rel="noreferrer">
-          <img className="cosplay-thumb" src="/hidan-cosplay.webp" alt="Hidan cosplay" loading="lazy"/>
+          <img className="cosplay-thumb" src="/hidan-cosplay.webp" alt="Hidan cosplay" loading="lazy" decoding="async"/>
           <span><strong>Hidan</strong><small>Instagram</small></span>
           <FiArrowUpRight aria-hidden="true"/>
          </a>

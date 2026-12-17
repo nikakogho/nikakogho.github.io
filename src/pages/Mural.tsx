@@ -2,6 +2,10 @@ import {fracture,type Point} from './fracture'
 import {shardLayer} from './shardLayer'
 import {useEffect,useRef,useState} from 'react'
 
+function releaseCanvas(el?:HTMLCanvasElement){
+ if(el){el.width=0;el.height=0}
+}
+
 // Mobile portrait composition: full-bleed artwork behind a rich vertical scrim so full-width text stays crisp.
 function mobileFrame(image:HTMLImageElement,w:number,h:number,id:number){
  const layer=document.createElement('canvas')
@@ -51,6 +55,7 @@ function frame(image:HTMLImageElement,w:number,h:number){
  edge.addColorStop(.87,'black');edge.addColorStop(1,left+width>=w-1?'black':'transparent')
  p.fillStyle=edge;p.fillRect(0,0,w,h)
  c.drawImage(plate,0,0)
+ releaseCanvas(plate)
  const shade=c.createLinearGradient(0,0,w,0)
  shade.addColorStop(0,'#120b11dc');shade.addColorStop(.3,'#180e13b8');shade.addColorStop(.56,'transparent')
  c.fillStyle=shade;c.fillRect(0,0,w,h)
@@ -126,9 +131,6 @@ const bases:Record<number,string>={
  16:'/dec-helix',
 }
 const ids=Object.keys(bases).map(Number)
-function cache(surface:HTMLCanvasElement){
- return {surface,pixels:surface.getContext('2d')!.getImageData(0,0,surface.width,surface.height).data}
-}
 
 // Rotation and foreshortening shared by all shards at the same spin phase.
 const poses=Array.from({length:4097},(_,i)=>{
@@ -155,6 +157,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
    await image.decode()
    return image
   }
+  // Keep at most 2 decoded paintings in RAM (current + next); the HTTP cache handles instant reload on revisit.
   const pictures=new Map<number,HTMLImageElement>()
   const inflight=new Map<number,Promise<HTMLImageElement>>()
   function prepare(id:number):Promise<HTMLImageElement>{
@@ -173,25 +176,32 @@ export default function Mural({onChange,onBreak,description}:{description:string
    inflight.set(id,p)
    return p
   }
+  function prunePictures(){
+   for(const key of Array.from(pictures.keys())){
+    if(key!==current&&key!==next)pictures.delete(key)
+   }
+  }
 
   let current=ids[Math.floor(Math.random()*ids.length)]
-  let scene:ReturnType<typeof cache>|undefined,animation=0,disposed=false,timer:number|undefined
+  let scene:HTMLCanvasElement|undefined,animation=0,disposed=false,timer:number|undefined
   function render(id:number,w:number,h:number){
    const img=pictures.get(id)!
-   return cache(id===0?frame(img,w,h):galleryFrame(img,w,h,id))
+   return id===0?frame(img,w,h):galleryFrame(img,w,h,id)
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const releaseRate=.25,fallSpeed=1.5,spreadMs=300,holdMs=200
+  const releaseRate=.19,fallSpeed=1.5,spreadMs=300,holdMs=200
   let layer:ReturnType<typeof shardLayer>|null=null
   function prepareBreak(hit?:Point){
    const {width:w,height:h}=element
-   const mesh=fracture(w,h,scene!.pixels,hit,compact)
+   // Extract ImageData lazily only when computing a fracture so idle RAM stays minimal.
+   const pixels=scene!.getContext('2d')!.getImageData(0,0,w,h).data
+   const mesh=fracture(w,h,pixels,hit,compact)
    if(!compact&&layer===null)layer=shardLayer(overlay.current!)
    const drawBatch=layer?.prepare(mesh,w,h,w/element.clientWidth,releaseRate,fallSpeed)
    return {...mesh,drawBatch}
   }
   let pool:number[]=[],next:number|undefined
-  let prepared:ReturnType<typeof cache>|undefined,pattern:ReturnType<typeof prepareBreak>|undefined
+  let prepared:HTMLCanvasElement|undefined,pattern:ReturnType<typeof prepareBreak>|undefined
   let cancelPrep=()=>{}
 
   function pickNext(){
@@ -204,13 +214,14 @@ export default function Mural({onChange,onBreak,description}:{description:string
   // Only preload the single next painting during browser idle time.
   function precompute(){
    cancelPrep()
-   if(!scene||animation||ids.length<2)return
+   if(!scene||animation||ids.length<2||document.hidden)return
    const targetId=pickNext()
    const work=()=>{
-    if(disposed||animation||next!==targetId)return
+    if(disposed||animation||next!==targetId||document.hidden)return
     void prepare(targetId).then(()=>{
      if(disposed||animation||next!==targetId||!scene)return
      const {width,height}=element
+     releaseCanvas(prepared)
      prepared=render(targetId,width,height)
      if(!reduced.matches&&!compact)pattern=prepareBreak()
     }).catch(()=>{})
@@ -225,21 +236,33 @@ export default function Mural({onChange,onBreak,description}:{description:string
   }
 
   function schedule(){
+   clearTimeout(timer)
+   if(document.hidden)return
    precompute()
    if(!location.search.includes('sample=')){
     timer=window.setTimeout(()=>advance.current(),(10+Math.floor(Math.random()*21))*1000)
    }
   }
 
+  const onVisibility=()=>{
+   if(document.hidden){
+    cancelPrep();clearTimeout(timer)
+   }else if(scene&&!animation){
+    schedule()
+   }
+  }
+  document.addEventListener('visibilitychange',onVisibility)
+
   const resize=()=>{
    if(!element.clientWidth||!element.clientHeight||!pictures.has(current))return
    const scale=Math.min(devicePixelRatio,2,2400/element.clientWidth,Math.sqrt((compact?900000:3000000)/(element.clientWidth*element.clientHeight)))
    const w=Math.round(element.clientWidth*scale),h=Math.round(element.clientHeight*scale)
    if(scene&&element.width===w&&element.height===h)return
-   prepared=undefined;pattern=undefined
+   releaseCanvas(prepared);prepared=undefined;pattern=undefined
    element.width=w;element.height=h
+   releaseCanvas(scene)
    scene=render(current,w,h)
-   c.drawImage(scene.surface,0,0)
+   c.drawImage(scene,0,0)
    precompute()
   }
   const observer=new ResizeObserver(resize)
@@ -282,16 +305,18 @@ export default function Mural({onChange,onBreak,description}:{description:string
    current=targetId;next=undefined
    scene=prepared??render(current,w,h)
    prepared=undefined
+   prunePictures()
    const target=scene
    if(!mesh){
-    c.drawImage(target.surface,0,0);callbacks.current.onChange(current);schedule();return
+    c.drawImage(target,0,0);releaseCanvas(source);callbacks.current.onChange(current);schedule();return
    }
    callbacks.current.onBreak?.()
    const {chips,strikes,impacts,cracks,hairlines,farthest,drawBatch}=mesh
    const pane=document.createElement('canvas')
    pane.width=w;pane.height=h
    const glass=pane.getContext('2d')!
-   glass.drawImage(source.surface,0,0)
+   glass.drawImage(source,0,0)
+   releaseCanvas(source)
    const unit=w/element.clientWidth
    glass.lineJoin='round'
    for(const [lines,weight] of [[hairlines,.44],[cracks,.78],[impacts,1.65]] as const){
@@ -308,9 +333,14 @@ export default function Mural({onChange,onBreak,description}:{description:string
    glass.lineWidth=1.4
    glass.strokeStyle='black'
    c.lineWidth=unit*.58
-   let released=0,credited=false
+   let released=0,credited=false,paneReleased=false,targetBaseDrawn=false
    let begin:number|undefined
    let lastFrame=-1
+   const finish=()=>{
+    releaseCanvas(pane)
+    animation=0
+    schedule()
+   }
    function draw(now:number){
     begin??=now
     const elapsed=now-begin
@@ -324,8 +354,8 @@ export default function Mural({onChange,onBreak,description}:{description:string
     if(!credited&&t>.25){callbacks.current.onChange(current);credited=true}
     if(t===Infinity){
      layer?.clear()
-     c.drawImage(scene!.surface,0,0)
-     animation=0;schedule();return
+     c.drawImage(scene!,0,0)
+     finish();return
     }
     // Show each impact ring immediately, then hold the fully cracked pane.
     if(t<0){
@@ -341,8 +371,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
      }else c.drawImage(pane,0,0)
      animation=requestAnimationFrame(draw);return
     }
-    const repaint=!drawBatch||released<chips.length
-    if(repaint)c.drawImage(target.surface,0,0)
+    const prevReleased=released
     if(released<chips.length&&chips[released].start<=t){
      glass.beginPath()
      while(released<chips.length&&chips[released].start<=t){
@@ -351,14 +380,28 @@ export default function Mural({onChange,onBreak,description}:{description:string
      }
      glass.fill();glass.stroke()
     }
-    if(released<chips.length)c.drawImage(pane,0,0)
-    const active=drawBatch?.(t/releaseRate,released)
-    if(active!==undefined){
+    if(drawBatch){
+     // On WebGL2, only re-composite the 2D base canvas when new shards actually detached (or once when finished).
+     if(released<chips.length){
+      if(!targetBaseDrawn||released!==prevReleased){
+       c.drawImage(target,0,0)
+       c.drawImage(pane,0,0)
+       targetBaseDrawn=true
+      }
+     }else if(!paneReleased){
+      c.drawImage(target,0,0)
+      releaseCanvas(pane)
+      paneReleased=true
+     }
+     const active=drawBatch(t/releaseRate,released)
      if(active)animation=requestAnimationFrame(draw)
-     else{animation=0;schedule()}
+     else finish()
      return
     }
-    if(!repaint)c.drawImage(target.surface,0,0)
+    // Canvas 2D fallback (mobile/no-WebGL2).
+    c.drawImage(target,0,0)
+    if(released<chips.length)c.drawImage(pane,0,0)
+    else if(!paneReleased){releaseCanvas(pane);paneReleased=true}
     // Let the last shard clear the bottom independently of the fracture wave.
     let falling=false
     for(const {start,vertices:[p0,p1,p2],x,y,radius,spin,drift,gravity,r,g,b:bl} of chips){
@@ -381,12 +424,24 @@ export default function Mural({onChange,onBreak,description}:{description:string
      }
     }
     c.resetTransform()
-    if(released===chips.length&&!falling){animation=0;schedule();return}
+    if(released===chips.length&&!falling){finish();return}
     animation=requestAnimationFrame(draw)
    }
    animation=requestAnimationFrame(draw)
   }
-  return ()=>{disposed=true;cancelPrep();clearTimeout(timer);observer.disconnect();cancelAnimationFrame(animation);layer?.dispose()}
+  return ()=>{
+   disposed=true
+   cancelPrep()
+   clearTimeout(timer)
+   document.removeEventListener('visibilitychange',onVisibility)
+   observer.disconnect()
+   cancelAnimationFrame(animation)
+   layer?.dispose()
+   releaseCanvas(scene)
+   releaseCanvas(prepared)
+   releaseCanvas(element)
+   pictures.clear()
+  }
  },[])
  return <>
   <canvas className="mural" ref={canvas} role="img" aria-label={description}/>

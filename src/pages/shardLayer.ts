@@ -103,7 +103,15 @@ export function shardLayer(canvas:HTMLCanvasElement){
     return true
    }
   },
-  clear(){gl.clear(gl.COLOR_BUFFER_BIT)},
-  dispose(){gl.deleteBuffer(buffer);gl.deleteProgram(program)}
+  clear(){if(!gl.isContextLost())gl.clear(gl.COLOR_BUFFER_BIT)},
+  dispose(){
+   if(!gl.isContextLost()){
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+    gl.bufferData(gl.ARRAY_BUFFER,0,gl.STATIC_DRAW)
+    gl.deleteBuffer(buffer)
+    gl.deleteProgram(program)
+   }
+   canvas.width=0;canvas.height=0
+  }
  }
 }

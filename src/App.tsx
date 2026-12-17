@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import { ThemeProvider } from './context/ThemeContext';
 
+const AboutStudies = lazy(() => import('./pages/AboutStudies'));
 const VaultLayout = lazy(() => import('./pages/VaultLayout'));
 const VaultHomeRedirect = lazy(() => import('./components/VaultHomeRedirectComponent'));
 const NotePage = lazy(() => import('./pages/NotePage'));
@@ -29,7 +30,7 @@ function App() {
         <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<HomePage />} />
+            <Route path="/about" element={<AboutStudies />} />
 
             {/* Vault Routes */}
             <Route path="/nexus/graph" element={<GraphViewPage />} />

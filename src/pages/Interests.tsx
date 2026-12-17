@@ -329,7 +329,7 @@ function Branches({origin,topic,cosplayThumbs}:{origin:HTMLElement,topic:string,
    </div>}
    {paths[topic]?.map(({title,url,image,by},i)=>{
     const external=url.startsWith('https')
-    const content=<><Cloud seed={seed+i}/><img src={image} alt=""/><span><strong>{title}</strong><small>{by}</small></span>{topic==='trans'?<FiPlay/>:external?<FiArrowUpRight/>:<FiArrowRight/>}</>
+    const content=<><Cloud seed={seed+i}/><img src={image} alt="" decoding="async"/><span><strong>{title}</strong><small>{by}</small></span>{topic==='trans'?<FiPlay/>:external?<FiArrowUpRight/>:<FiArrowRight/>}</>
     const style={'--i':i} as CSSProperties
     return external?<a className="portal" style={style} key={url} href={url} target="_blank" rel="noreferrer">{content}</a>:
      <Link className="portal" style={style} key={url} to={url}>{content}</Link>
@@ -613,7 +613,7 @@ export default function Interests(){
     <div className="battle-collage" key={collage.id}>
      {collage.shots.map((shot,i)=>
       <figure className="battle-card" key={shot.src} style={{left:shot.left+'%',top:shot.top+'%',zIndex:shot.z,'--angle':shot.angle.toFixed(1)+'deg','--start':(shot.angle*1.45).toFixed(1)+'deg','--i':i} as CSSProperties}>
-       <img src={shot.src} alt={shot.alt}/>
+       <img src={shot.src} alt={shot.alt} decoding="async"/>
       </figure>)}
     </div>:
     topic==='sci'?
@@ -623,7 +623,7 @@ export default function Interests(){
      {sciRoll.shots.map((shot,i)=>
       <figure className="scifi-cover" key={shot.src}
        style={{left:shot.left+'%',top:shot.top+'%',zIndex:shot.z,'--angle':shot.angle.toFixed(1)+'deg','--start':(shot.angle*1.45).toFixed(1)+'deg','--i':i} as CSSProperties}>
-       <img src={shot.src} alt={shot.alt}/>
+       <img src={shot.src} alt={shot.alt} decoding="async"/>
       </figure>
      )}
     </div>:

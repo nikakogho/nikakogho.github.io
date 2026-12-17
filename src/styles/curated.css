@@ -131,7 +131,7 @@
 .teaching-line{font-size:clamp(14px,1.08vw,15.5px);line-height:1.55;color:#d6dce4;margin:0;max-width:780px}
 
 .interests-depth-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-.depth-card{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:24px 26px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.depth-card{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:24px 26px;display:flex;flex-direction:column;gap:14px;min-width:0;contain:layout style}
 .depth-card-wide{grid-column:auto}
 .depth-card-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}
 .depth-card-head p{margin-top:6px;max-width:740px}

@@ -1,6 +1,7 @@
 export type Point={x:number,y:number}
 const tau=Math.PI*2
-const lengthBetween=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
+const distSq=(a:Point,b:Point)=>{const dx=a.x-b.x,dy=a.y-b.y;return dx*dx+dy*dy}
+const lengthBetween=(a:Point,b:Point)=>Math.sqrt(distSq(a,b))
 
 // Restrict a polygon to one side of a straight cut.
 function clip(points:Point[],side:(p:Point)=>number){
@@ -17,9 +18,10 @@ function clip(points:Point[],side:(p:Point)=>number){
 export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,compact=false){
  const count=1+Math.floor(Math.random()*6)
  const origins:Point[]=hit?[hit]:[]
+ const minSepSq=(.17*Math.min(w,h))**2
  while(origins.length<count){
   const p={x:(.05+.9*Math.random())*w,y:(.05+.9*Math.random())*h}
-  if(origins.every(q=>lengthBetween(p,q)>.17*Math.min(w,h)))origins.push(p)
+  if(origins.every(q=>distSq(p,q)>minSepSq))origins.push(p)
  }
  const chips:{vertices:[Point,Point,Point],x:number,y:number,radius:number,start:number,spin:number,gravity:number,drift:number,r:number,g:number,b:number}[]=[]
  const impacts=new Path2D(),cracks=new Path2D(),hairlines=new Path2D()
@@ -56,11 +58,11 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
    }
   }
   function bisect(a:Point,b:Point,d:Point,levels:number){
-   // Bisect the longest edge so each leaf shard stays well-proportioned.
-   const ab=lengthBetween(a,b),bd=lengthBetween(b,d),da=lengthBetween(d,a)
+   // Compare squared edge lengths to avoid sqrt calls across ~16k recursive splits.
+   const ab=distSq(a,b),bd=distSq(b,d),da=distSq(d,a)
    if(bd>ab&&bd>=da)[a,b,d]=[b,d,a]
    else if(da>ab)[a,b,d]=[d,a,b]
-   const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}
+   const mid={x:(a.x+b.x)*.5,y:(a.y+b.y)*.5}
    if(levels>1){
     bisect(a,mid,d,levels-1)
     bisect(mid,b,d,levels-1)
@@ -71,7 +73,8 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
   }
   function addShard(a:Point,b:Point,d:Point){
    const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3
-   const radius=Math.max(lengthBetween(a,{x,y}),lengthBetween(b,{x,y}),lengthBetween(d,{x,y}))
+   const dax=a.x-x,day=a.y-y,dbx=b.x-x,dby=b.y-y,ddx=d.x-x,ddy=d.y-y
+   const radius=Math.sqrt(Math.max(dax*dax+day*day,dbx*dbx+dby*dby,ddx*ddx+ddy*ddy))
    // Average 4 interior samples unique to this leaf triangle (centroid + 3 vertex-insets)
    // so every bisected shard matches its exact piece of the painting.
    const o0=sampleChannel(x,y)
@@ -81,7 +84,8 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
    const r=(pixels[o0]+pixels[o1]+pixels[o2]+pixels[o3])>>2
    const g=(pixels[o0+1]+pixels[o1+1]+pixels[o2+1]+pixels[o3+1])>>2
    const bl=(pixels[o0+2]+pixels[o1+2]+pixels[o2+2]+pixels[o3+2])>>2
-   const start=lengthBetween(origin,{x,y})
+   const ox=origin.x-x,oy=origin.y-y
+   const start=Math.sqrt(ox*ox+oy*oy)
    chips.push({vertices:[a,b,d],x,y,radius,start,r,g,b:bl,spin:Math.random()-.5,
     drift:(Math.random()-.5)*step*1.5,gravity:.74+Math.random()*.28})
   }
@@ -134,12 +138,14 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
   }
  }
  const farthest=chips.reduce((max,chip)=>Math.max(max,chip.start),0)
+ const denom=Math.max(1e-6,farthest-step*.95)
  for(const chip of chips){
   const delayMs=1+Math.floor(Math.random()*20)
   // Each cell belongs to its nearest strike. Keep a small jittered core.
-  const near=step*.95
-  const fraction=Math.max(0,chip.start-near)/(farthest-near)
-  chip.start=(delayMs+(500-delayMs)*fraction)/1000
+  const fraction=Math.max(0,chip.start-step*.95)/denom
+  // Ease-in release wave: slow peel over the first ~1.5s, accelerating outward near the end.
+  const eased=Math.sqrt(fraction)
+  chip.start=(delayMs+(500-delayMs)*eased)/1000
  }
  chips.sort((a,b)=>a.start-b.start)
  return {chips,strikes,impacts,cracks,hairlines,farthest}
