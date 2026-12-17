@@ -111,7 +111,8 @@ const paths:Record<string,Card[]>={
  means:[alignment,better],
  nonsense:[
   {title:'Playground of Tomorrow',by:'YouTube',url:channel,image:'/aperture.webp'},
-  {title:'Projects',by:'Builds & experiments',url:'/projects',image:cloudCover}
+  {title:'Projects',by:'Builds & experiments',url:'/projects',image:cloudCover},
+  {title:'Cosplay',by:'Hidan · Instagram',url:'https://www.instagram.com/p/DVHZIMIDf9i',image:'/hidan-cosplay.webp'}
  ]
 }
 
