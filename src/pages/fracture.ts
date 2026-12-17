@@ -73,17 +73,21 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
   }
   function addShard(a:Point,b:Point,d:Point){
    const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3
+   // Skip transparent regions outside uncropped mobile paintings so empty space never shatters.
+   const o0=sampleChannel(x,y)
+   if(pixels[o0+3]<16)return
    const dax=a.x-x,day=a.y-y,dbx=b.x-x,dby=b.y-y,ddx=d.x-x,ddy=d.y-y
    const radius=Math.sqrt(Math.max(dax*dax+day*day,dbx*dbx+dby*dby,ddx*ddx+ddy*ddy))
-   // Average 4 interior samples unique to this leaf triangle (centroid + 3 vertex-insets)
+   // Average opaque interior samples unique to this leaf triangle (centroid + 3 vertex-insets)
    // so every bisected shard matches its exact piece of the painting.
-   const o0=sampleChannel(x,y)
    const o1=sampleChannel((x+a.x)*.5,(y+a.y)*.5)
    const o2=sampleChannel((x+b.x)*.5,(y+b.y)*.5)
    const o3=sampleChannel((x+d.x)*.5,(y+d.y)*.5)
-   const r=(pixels[o0]+pixels[o1]+pixels[o2]+pixels[o3])>>2
-   const g=(pixels[o0+1]+pixels[o1+1]+pixels[o2+1]+pixels[o3+1])>>2
-   const bl=(pixels[o0+2]+pixels[o1+2]+pixels[o2+2]+pixels[o3+2])>>2
+   let sr=pixels[o0],sg=pixels[o0+1],sb=pixels[o0+2],n=1
+   if(pixels[o1+3]>=16){sr+=pixels[o1];sg+=pixels[o1+1];sb+=pixels[o1+2];n++}
+   if(pixels[o2+3]>=16){sr+=pixels[o2];sg+=pixels[o2+1];sb+=pixels[o2+2];n++}
+   if(pixels[o3+3]>=16){sr+=pixels[o3];sg+=pixels[o3+1];sb+=pixels[o3+2];n++}
+   const r=(sr/n)|0,g=(sg/n)|0,bl=(sb/n)|0
    const ox=origin.x-x,oy=origin.y-y
    const start=Math.sqrt(ox*ox+oy*oy)
    chips.push({vertices:[a,b,d],x,y,radius,start,r,g,b:bl,spin:Math.random()-.5,

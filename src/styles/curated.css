@@ -508,11 +508,22 @@
 }
 @media(max-width:760px){
  body{min-width:0}
- .journal{height:auto;flex-wrap:wrap;padding:10px 16px 8px;gap:6px 12px}
- .journal .signature{font-size:17px;gap:9px}
+ [data-design=path] .journal,.journal{height:auto;flex-wrap:wrap;padding:11px 14px 12px;gap:9px 10px}
+ .journal .signature{font-size:18px;gap:9px}
  .journal .signature svg{width:24px;height:24px}
- .journal nav{width:100%;margin-left:0;gap:10px;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
- .journal nav a{font-size:12.5px;padding:4px 0}
+ .journal nav{width:100%;margin-left:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow-x:visible}
+ .journal nav a{
+  justify-content:center;text-align:center;
+  font-size:14px;line-height:1.2;padding:7px 5px;
+  border-radius:7px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.045);color:#dcd7cd;
+ }
+ .journal nav [aria-current]{
+  border-bottom-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  background:color-mix(in srgb,var(--accent) 16%,transparent);
+  color:var(--accent);
+ }
  /* Full-width mobile reading layouts for Blog, Research, Projects, Nexus */
  [data-design=path] .library{--left:16px;--right:16px}
  .library .plate{display:none}

@@ -26,6 +26,18 @@
 .note-ribbon svg{width:60%;height:auto;color:#ffe7bd;stroke-width:1.8}
 .cover-library a.cover-face:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:4px}
 @media(max-width:1150px){.cover-library{--columns:6}}
+@media(max-width:760px){
+ .cover-library{--columns:3;--gap:14px}
+ .cover-library section .past-year:nth-of-type(2),
+ .cover-library section .past-year:nth-of-type(3){--row:var(--columns)}
+ .cover-library .cover-row{max-width:none}
+}
+@media(max-width:520px){
+ .cover-library{--columns:2;--gap:14px}
+ .cover-library .shelf-invite{font-size:16px}
+ .cover-library h3{font-size:24px}
+ .cover-library h4{font-size:15.5px}
+}
 
 
 

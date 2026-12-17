@@ -422,7 +422,7 @@ function TouchDrawer({topic}:{topic:string}){
    </div>
    <span className="touch-sublabel">Past sci-fi</span>
    <div className="touch-covers">
-    {pastSciFi.slice(0,5).map(art=><img key={art.src} src={art.src} alt={art.alt} loading="lazy"/>)}
+    {pastSciFi.map(art=><img key={art.src} src={art.src} alt={art.alt} loading="lazy" decoding="async"/>)}
    </div>
    <div className="touch-links">
     <Link className="touch-pill" to={books}>Open my bookshelf <FiArrowRight/></Link>
@@ -596,6 +596,7 @@ export default function Interests(){
     {sciFiLink()}
     {touchMode&&touchTopic==='sci'&&<TouchDrawer topic="sci"/>}
    </li>
+   <li>{interest(null,'/about?section=reading','Reading blogs & essays')}</li>
    <li>{interest(null,sequences,'Rationality stuff')}</li>
    <li>
     {interest('nonsense','/projects','Nonsense projects')}
@@ -605,6 +606,7 @@ export default function Interests(){
     {interest('urbex',urbexVideo,'Urbex')}
     {touchMode&&touchTopic==='urbex'&&<TouchDrawer topic="urbex"/>}
    </li>
+   <li>{interest(null,'/about?section=interests','More')}</li>
   </ul>
   {!touchMode&&active&&<div className={'vision '+topic} onMouseEnter={clear}>
    {topic==='dream'?

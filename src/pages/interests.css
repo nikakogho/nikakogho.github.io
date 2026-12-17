@@ -10,11 +10,17 @@
 [data-design=path] .landing:has(.interests) .nameplate h1{font-size:min(5vw,8.6vh,88px);max-width:none;line-height:1;margin-bottom:2.2vh;white-space:nowrap}
 [data-design=path] .landing:has(.interests) .nameplate p,.interests{font:400 clamp(16px,min(1.35vw,2.45vh),23px)/1.52 var(--sans);color:#f5ede1}
 .landing .nameplate a,.thread{color:#ffcf98;text-decoration:underline;text-decoration-color:#f4c48463;text-decoration-thickness:1px;text-underline-offset:.21em}
-.interests{width:var(--column);text-shadow:0 1px 4px #09080a}
-.interests ul{padding:0;margin:.6vh 0 0;list-style:none;line-height:1.62}
-.interests li{padding-left:1.2em}
+.interests{width:var(--column);text-shadow:0 1px 4px #09080a;pointer-events:none}
+.interests ul{padding:0;margin:.6vh 0 0;list-style:none;line-height:1.62;pointer-events:none}
+.interests li{padding-left:1.2em;width:fit-content;max-width:100%;pointer-events:auto}
+.interests li:has(.touch-drawer){width:100%}
 .interests li:before{content:'✧';color:#ecbc7d;display:inline-block;margin-left:-1.48em;width:1.48em;font-size:.8em}
 .interests .thread{padding:2px 0}
+.interests>p{width:fit-content;max-width:100%;pointer-events:auto}
+.landing:has(.interests) :is(.nameplate,.where){pointer-events:none}
+.landing:has(.interests) .nameplate :is(h1,p){width:fit-content;max-width:100%;pointer-events:auto}
+.landing:has(.interests) .where>a,.landing:has(.interests) .where div a{pointer-events:auto}
+.landing:has(.interests) .credit{width:fit-content;pointer-events:auto}
 .interests li,.landing:has(.interests) :is(.nameplate,.direct,.where),.interests>p{position:relative;z-index:3}
 .interests li{text-wrap:pretty}
 .interests .thread:is(:hover,.lit),.landing .nameplate a:hover{color:#fff9e2;text-shadow:0 0 12px #ffc378ad;text-decoration-color:currentColor}
@@ -251,43 +257,48 @@
  background:rgba(255,207,152,.11);border:1px solid rgba(255,207,152,.32);
 }
 
-/* Dedicated mobile homepage layout */
+.mural-stage{display:contents}
+.mural-tap-hint{display:none}
+
+/* Dedicated mobile homepage layout: painting behind text, interests immediately above the fold */
 @media(max-width:760px){
  .shell.route8.home{height:auto;min-height:100dvh;overflow:visible}
  .shell.route8.home .reader{overflow:visible}
  [data-design=path] .landing:has(.interests){
   --column:100%;
-  min-height:calc(100dvh - 54px);height:auto;overflow:visible;
-  padding:22px 20px 36px;gap:22px;justify-content:flex-start;
-  align-items:stretch;
+  min-height:calc(100dvh - 96px);height:auto;overflow:visible;
+  padding:16px 18px 28px;gap:14px;justify-content:flex-start;
+  align-items:stretch;background:#111217;
  }
- .landing:has(.interests):after{
-  background:linear-gradient(180deg,#0c0d1275,#0c0d12a6 45%,#0c0d12d6);
- }
- .landing .mural-hit{display:none}
+ .landing:has(.interests):after{display:none}
+ .mural-stage{display:contents}
+ [data-design=path] .mural-stage .mural{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
  .landing .reflection{display:none}
  [data-design=path] .landing:has(.interests) .nameplate{width:100%}
  [data-design=path] .landing:has(.interests) .nameplate h1{
-  font-size:clamp(32px,9.2vw,44px);line-height:1.05;
-  white-space:normal;margin-bottom:14px;
+  font-size:clamp(29px,8.4vw,38px);line-height:1.05;
+  white-space:normal;margin-bottom:8px;
  }
  [data-design=path] .landing:has(.interests) .nameplate p{
-  max-width:none;font-size:16px;line-height:1.58;text-wrap:pretty;
+  max-width:none;font-size:15px;line-height:1.48;text-wrap:pretty;color:#f3ece1;
  }
- .interests{width:100%;font-size:16px;line-height:1.6}
- .interests ul{margin-top:8px;line-height:1.72}
- .interests li{padding-left:1.25em;margin-bottom:4px}
+ .interests{width:100%;font-size:15.5px;line-height:1.5;text-shadow:0 1px 4px #06070a}
+ .interests ul{margin-top:6px;line-height:1.56}
+ .interests li{padding-left:1.25em;margin-bottom:3px}
+ .interests .thread{padding:2px 0;display:inline}
  [data-design=path] .landing:has(.interests) .where{
-  width:100%;margin-top:6px;padding-top:16px;gap:12px;
-  border-top:1px solid rgba(255,237,214,.16);
+  width:100%;margin-top:6px;padding-top:14px;gap:10px;
+  border-top:1px solid rgba(255,237,214,.18);
  }
- [data-design=path] .landing:has(.interests) .where>a{font-size:15px}
- [data-design=path] .landing:has(.interests) .where div{gap:10px 18px}
+ [data-design=path] .landing:has(.interests) .where>a{font-size:15px;padding:2px 0}
+ [data-design=path] .landing:has(.interests) .where div{gap:8px 16px}
+ [data-design=path] .landing:has(.interests) .where div a{font-size:14.5px;padding:2px 0}
  [data-design=path] .landing:has(.interests) .credit{
   position:static;right:auto;bottom:auto;max-width:none;
-  justify-content:flex-start;margin-top:4px;
-  font-size:12px;opacity:.8;
+  justify-content:flex-start;margin-top:2px;
+  font-size:12px;color:#cfc7ba;
  }
+ [data-design=path] .landing:has(.interests) .credit a{color:#ddd4c6}
 }
 
 

@@ -6,27 +6,59 @@ function releaseCanvas(el?:HTMLCanvasElement){
  if(el){el.width=0;el.height=0}
 }
 
-// Mobile portrait composition: full-bleed artwork behind a rich vertical scrim so full-width text stays crisp.
+// Mobile background composition: shows portrait paintings full-bleed and landscape paintings full-width
+// (feathered into a blurred ambient fill so wide paintings aren't heavily cropped), behind a clean text-legibility scrim.
 function mobileFrame(image:HTMLImageElement,w:number,h:number,id:number){
  const layer=document.createElement('canvas')
  layer.width=w;layer.height=h
  const c=layer.getContext('2d')!
  const nw=image.naturalWidth,nh=image.naturalHeight
+ // Trim only literal white scan margins baked into the source files.
  const sx=id===5?nw*(42/1296):id===6?nw*(38/1296):id===0?nw*(187/1440):0
  const sy=id===5?nh*(33/953):id===6?nh*(38/1944):0
  const sw=id===5?nw*(1216/1296):id===6?nw*(1-76/1296):id===0?nw*(1066/1440):nw
  const sh=id===5?nh*(882/953):id===6?nh*(1-76/1944):nh
- const scale=Math.max(w/sw,h/sh)
- const dw=sw*scale,dh=sh*scale
- const dx=(w-dw)/2,dy=Math.min(0,(h-dh)*.22)
- c.drawImage(image,sx,sy,sw,sh,dx,dy,dw,dh)
+ const isLandscape=sw>sh
+ if(isLandscape){
+  // Blurred ambient fill from the painting + full-width uncropped landscape artwork feathered top & bottom.
+  c.save()
+  c.filter='blur('+Math.max(16,Math.round(w*.045))+'px)'
+  const bgScale=Math.max(w/sw,h/sh)*1.12
+  const bgW=sw*bgScale,bgH=sh*bgScale
+  c.drawImage(image,sx,sy,sw,sh,(w-bgW)/2,(h-bgH)/2,bgW,bgH)
+  c.restore()
+  const dw=w,dh=Math.round(w*sh/sw)
+  const dy=Math.round((h-dh)*.44)
+  const plate=document.createElement('canvas')
+  plate.width=w;plate.height=h
+  const p=plate.getContext('2d')!
+  p.drawImage(image,sx,sy,sw,sh,0,dy,dw,dh)
+  p.globalCompositeOperation='destination-in'
+  const fade=p.createLinearGradient(0,dy,0,dy+dh)
+  fade.addColorStop(0,'transparent')
+  fade.addColorStop(.14,'black')
+  fade.addColorStop(.86,'black')
+  fade.addColorStop(1,'transparent')
+  p.fillStyle=fade
+  p.fillRect(0,0,w,h)
+  c.drawImage(plate,0,0)
+  releaseCanvas(plate)
+ }else{
+  // Portrait painting: fit cleanly to width/height without zooming excessively.
+  const scale=Math.max(w/sw,h/sh)
+  const dw=Math.round(sw*scale),dh=Math.round(sh*scale)
+  const dx=Math.round((w-dw)/2),dy=Math.round((h-dh)*.25)
+  c.drawImage(image,sx,sy,sw,sh,dx,dy,dw,dh)
+ }
+ // Clean dark scrim for crisp foreground legibility over every painting.
  const scrim=c.createLinearGradient(0,0,0,h)
- const ink=id===6?'#09121e':id===0?'#120a10':'#0c0d12'
- scrim.addColorStop(0,ink+'c4')
- scrim.addColorStop(.32,ink+'d4')
- scrim.addColorStop(.68,ink+'df')
- scrim.addColorStop(1,ink+'f2')
- c.fillStyle=scrim;c.fillRect(0,0,w,h)
+ const ink=id===6?'#09121e':id===0?'#120a10':'#0c0d13'
+ scrim.addColorStop(0,ink+'bd')
+ scrim.addColorStop(.35,ink+'c8')
+ scrim.addColorStop(.72,ink+'d4')
+ scrim.addColorStop(1,ink+'e6')
+ c.fillStyle=scrim
+ c.fillRect(0,0,w,h)
  return layer
 }
 
@@ -187,17 +219,22 @@ export default function Mural({onChange,onBreak,description}:{description:string
   let scene:HTMLCanvasElement|undefined,animation=0,disposed=false,timer:number|undefined
   function render(id:number,w:number,h:number){
    const img=pictures.get(id)!
+   if(window.innerWidth<=760)return mobileFrame(img,w,h,id)
    return id===0?frame(img,w,h):galleryFrame(img,w,h,id)
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const releaseRate=.19,fallSpeed=1.5,spreadMs=300,holdMs=200
   let layer:ReturnType<typeof shardLayer>|null=null
+  let glAttempted=false
   function prepareBreak(hit?:Point){
    const {width:w,height:h}=element
    // Extract ImageData lazily only when computing a fracture so idle RAM stays minimal.
    const pixels=scene!.getContext('2d')!.getImageData(0,0,w,h).data
    const mesh=fracture(w,h,pixels,hit,compact)
-   if(!compact&&layer===null)layer=shardLayer(overlay.current!)
+   if(!glAttempted){
+    glAttempted=true
+    layer=shardLayer(overlay.current!)??null
+   }
    const drawBatch=layer?.prepare(mesh,w,h,w/element.clientWidth,releaseRate,fallSpeed)
    return {...mesh,drawBatch}
   }
@@ -224,7 +261,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
      const {width,height}=element
      releaseCanvas(prepared)
      prepared=render(targetId,width,height)
-     if(!reduced.matches&&!compact)pattern=prepareBreak()
+     if(!reduced.matches)pattern=prepareBreak()
     }).catch(()=>{})
    }
    if(typeof window.requestIdleCallback==='function'){
@@ -263,6 +300,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
    element.width=w;element.height=h
    releaseCanvas(scene)
    scene=render(current,w,h)
+   c.clearRect(0,0,w,h)
    c.drawImage(scene,0,0)
    precompute()
   }
@@ -309,7 +347,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
    prunePictures()
    const target=scene
    if(!mesh){
-    c.drawImage(target,0,0);releaseCanvas(source);callbacks.current.onChange(current);schedule();return
+    c.clearRect(0,0,w,h);c.drawImage(target,0,0);releaseCanvas(source);callbacks.current.onChange(current);schedule();return
    }
    callbacks.current.onBreak?.()
    const {chips,strikes,impacts,cracks,hairlines,farthest,drawBatch}=mesh
@@ -320,6 +358,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
    releaseCanvas(source)
    const unit=w/element.clientWidth
    glass.lineJoin='round'
+   glass.globalCompositeOperation='source-atop'
    for(const [lines,weight] of [[hairlines,.44],[cracks,.78],[impacts,1.65]] as const){
     glass.strokeStyle='#0a111996';glass.lineWidth=weight*unit*2
     glass.stroke(lines)
@@ -355,6 +394,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
     if(!credited&&t>.25){callbacks.current.onChange(current);credited=true}
     if(t===Infinity){
      layer?.clear()
+     c.clearRect(0,0,w,h)
      c.drawImage(scene!,0,0)
      finish();return
     }
@@ -369,7 +409,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
        c.moveTo(x+radius,y);c.arc(x,y,radius,0,2*Math.PI)
       }
       c.clip();c.drawImage(pane,0,0);c.restore()
-     }else c.drawImage(pane,0,0)
+     }else{c.clearRect(0,0,w,h);c.drawImage(pane,0,0)}
      animation=requestAnimationFrame(draw);return
     }
     const prevReleased=released
@@ -385,11 +425,13 @@ export default function Mural({onChange,onBreak,description}:{description:string
      // On WebGL2, only re-composite the 2D base canvas when new shards actually detached (or once when finished).
      if(released<chips.length){
       if(!targetBaseDrawn||released!==prevReleased){
+       c.clearRect(0,0,w,h)
        c.drawImage(target,0,0)
        c.drawImage(pane,0,0)
        targetBaseDrawn=true
       }
      }else if(!paneReleased){
+      c.clearRect(0,0,w,h)
       c.drawImage(target,0,0)
       releaseCanvas(pane)
       paneReleased=true
@@ -400,6 +442,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
      return
     }
     // Canvas 2D fallback (mobile/no-WebGL2).
+    c.clearRect(0,0,w,h)
     c.drawImage(target,0,0)
     if(released<chips.length)c.drawImage(pane,0,0)
     else if(!paneReleased){releaseCanvas(pane);paneReleased=true}

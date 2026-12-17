@@ -69,8 +69,10 @@ body{min-width:0}
 [data-design=path] .mural{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 [data-design=path] .nameplate p{max-width:min(37vw,42ch);line-height:1.48;text-wrap:balance}
 .landing .mural-hit,.landing .mural-hit:hover{
- position:absolute;inset:0 0 0 50%;border:none;background:transparent;padding:0;
- cursor:url('/hammer.svg') 4 5,pointer
+ position:absolute;inset:0;width:100%;height:100%;z-index:0;border:none;background:transparent;padding:0;
+ cursor:url('/hammer.svg') 4 5,pointer;
+ -webkit-tap-highlight-color:transparent
 }
+.landing .mural-hit:focus:not(:focus-visible){outline:none}
 .landing .mural-hit:focus-visible{outline:2px solid var(--accent);outline-offset:-5px}
 @media(max-height:720px){[data-design=path] .landing{gap:3vh;padding-bottom:10vh}}

@@ -43,7 +43,9 @@ export default function HomePage(){
  const [id,setId]=useState(6)
  const [breaking,setBreaking]=useState(false)
  return <div className="landing">
-  <Mural description={alts[id]||alts[6]} onBreak={()=>setBreaking(true)} onChange={next=>{setBreaking(false);setId(next)}}/>
+  <div className="mural-stage">
+   <Mural description={alts[id]||alts[6]} onBreak={()=>setBreaking(true)} onChange={next=>{setBreaking(false);setId(next)}}/>
+  </div>
   <div className="nameplate">
    <h1>Nika Koghuashvili</h1>
    <p>Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms. I do <Link to="/research">AI alignment research</Link> at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer" style={{whiteSpace:'nowrap'}}>LASR Labs</a>, trying to make it go well for us.</p>
