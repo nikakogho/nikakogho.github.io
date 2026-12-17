@@ -1,0 +1,35 @@
+.cover-library{--gap:clamp(14px,1.6vw,36px);--columns:8;container-type:inline-size;padding-bottom:2em}
+.cover-library section{margin-top:clamp(30px,2.65vw,58px)}
+.cover-library h3{font:435 clamp(22px,1.85vw,38px)/1.1 var(--serif);margin:0 0 .95em;letter-spacing:-.018em;gap:1em;text-wrap:nowrap}
+.cover-library h3:before,.cover-library h3:after{content:'';height:1px;background:#f3dec533;flex:1}
+.cover-library .cover-row{display:flex;flex-wrap:wrap;justify-content:center;list-style:none;gap:calc(var(--gap)*1.24) var(--gap);margin:0 auto;padding:0}
+/* Keep each group balanced even when one extra title would start a row. */
+.cover-library section{--book:calc((100cqi + var(--gap))/var(--columns) - var(--gap))}
+.cover-library .cover-row{max-width:calc((var(--book) + var(--gap))*var(--row,var(--columns)) - var(--gap) + 1px)}
+.cover-library section .past-year:nth-of-type(2){--row:6}
+.cover-library section .past-year:nth-of-type(3){--row:5}
+.cover-library li{flex:none;width:var(--book);container-type:inline-size}
+.cover-face{position:relative;display:block;aspect-ratio:2/3;border-radius:2px 4px 4px 2px;box-shadow:0 8px 13px -5px #000c,0 2px 3px #0007;isolation:isolate;background:#24222a}
+.cover-face img{display:block;width:100%;height:100%;position:absolute;inset:0;border-radius:inherit}
+.cover-face:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0003,transparent 1.4%,#fff2 2.3%,#0002 4%,transparent 6%);box-shadow:inset 0 0 0 1px #ffffff16;pointer-events:none}
+.cover-face img[src*="harry-potter"]{object-view-box:inset(0 20%)}
+.cover-face img[src*="engines-of-creation"]{object-view-box:inset(0 19%)}
+.cover-face img:is([src*="regenesis"],[src*="genentech"]){object-fit:cover}
+.cover-face img[src*="optimism-one"]{object-view-box:inset(8.6% 18% 7.5% 15.6%)}
+.cover-face img[src*="do-androids"]{object-view-box:inset(3.5% 5.8% 4% 6%)}
+/* The Fun Theory EPUB has a landscape cover without a title. */
+.sequence-art{display:flex;flex-direction:column;justify-content:space-evenly;text-align:center;background:linear-gradient(145deg,#19142f,#0b101e);color:#fff6ea}
+.sequence-art img{position:static;height:52%;object-fit:cover;border-radius:0}
+.sequence-art span{font:500 18cqw/1 var(--serif);letter-spacing:-.035em}
+.sequence-art small{font:500 8.4cqw/1.1 var(--serif)}
+.note-ribbon{display:grid;place-items:start center;position:absolute;right:7%;top:-3%;padding:6% 0 0;width:22%;height:24%;background:#772620;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);z-index:1}
+.note-ribbon svg{width:60%;height:auto;color:#ffe7bd;stroke-width:1.8}
+.cover-library a.cover-face:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:1150px){.cover-library{--columns:6}}
+
+
+
+.cover-library .shelf-invite{margin:.65em 0 0;line-height:1.35;font-size:clamp(18px,1.45vw,26px);color:#e2d4c4}
+.cover-library h3{font-size:clamp(26px,2.15vw,42px)}
+.cover-library .past-year + .past-year{margin-top:2em}
+.cover-library h4{text-align:center;margin:0 0 1.15em;color:#edbd97;font:500 clamp(16px,1.22vw,23px)/1.15 var(--sans)}

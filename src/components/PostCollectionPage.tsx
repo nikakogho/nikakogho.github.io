@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {getImageUrl} from '../utils/imageHelper'
 import MarkdownRenderer from './MarkdownRenderer';
-import { getImageUrl } from '../utils/imageHelper';
+import {duration,dateLabel,ResearchNotes} from './Entry'
+import {FiSearch,FiSliders,FiClock} from 'react-icons/fi'
+import {design,mosaic} from '../design'
 import {
   DEFAULT_POST_FILTERS,
   FilterablePost,
@@ -11,10 +14,18 @@ import {
 } from '../utils/postCollectionHelper';
 import { VaultNote } from '../utils/markdownHelper';
 
-const POSTS_PER_PAGE = 5;
+const POSTS_PER_PAGE = 12;
 const EMPTY_VAULT_NOTES: VaultNote[] = [];
 
-type CollectionKind = 'blog' | 'research';
+function externalHost(href: string): string {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '');
+  } catch {
+    return href;
+  }
+}
+
+type CollectionKind = 'blog' | 'research' | 'projects';
 
 interface PostCollectionPageProps<T extends FilterablePost> {
   kind: CollectionKind;
@@ -23,23 +34,13 @@ interface PostCollectionPageProps<T extends FilterablePost> {
   emptyLabel: string;
 }
 
-const formatDate = (dateString: string): string => {
-  const timestamp = Date.parse(dateString);
-  if (Number.isNaN(timestamp)) return dateString;
-
-  return new Date(timestamp).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-};
-
 const PostCollectionPage = <T extends FilterablePost>({
   kind,
   title,
   posts,
   emptyLabel,
 }: PostCollectionPageProps<T>) => {
+  const [more,setMore] = useState(false);
   const [filters, setFilters] = useState<PostFilters>(DEFAULT_POST_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -51,8 +52,8 @@ const PostCollectionPage = <T extends FilterablePost>({
     return filteredPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
   }, [currentPage, filteredPosts]);
 
-  const classPrefix = kind === 'blog' ? 'blog' : 'research';
-  const itemLabel = kind === 'blog' ? 'post' : 'paper';
+  const classPrefix = kind;
+  const itemLabel = kind === 'blog' ? 'post' : kind === 'projects' ? 'project' : 'paper';
   const tagOptionsId = `${kind}-tag-options`;
   const hasActiveFilters = Boolean(
     filters.title || filters.tag || filters.keyword || filters.dateFrom || filters.dateTo,
@@ -75,18 +76,24 @@ const PostCollectionPage = <T extends FilterablePost>({
     <div className={`${classPrefix}-list-page content-list-page`}>
       <div className="content-list-header">
         <div>
-          <p className="content-list-eyebrow">Explore the archive</p>
-          <h1>{title}</h1>
+          
+          <h1>{kind === "blog" ? "Blog" : title}</h1>
         </div>
         <p className="content-list-count" aria-live="polite">
           {filteredPosts.length} {itemLabel}{filteredPosts.length === 1 ? '' : 's'}
         </p>
       </div>
 
-      <section className="content-list-controls" aria-label={`${title} filters`}>
+      <div className="archive">
+      {kind==='blog'&&<nav className="subjects" aria-label="Filter by topic">
+        <button aria-pressed={!filters.tag} onClick={()=>updateFilter('tag','')}>All posts</button>
+        {availableTags.map(t=><button key={t} aria-pressed={filters.tag===t} onClick={()=>{updateFilter('tag',t===filters.tag?'':t)}}>{t}</button>)}
+      </nav>}
+      <div className="results">
+      {(kind==="blog"||(kind==="research"?posts.length>4:posts.length>2))&&<section className="content-list-controls" aria-label={`${title} filters`}>
         <div className="content-filter-grid">
           <label>
-            <span>Title</span>
+            <span>Title</span><FiSearch aria-hidden="true"/>
             <input
               type="search"
               value={filters.title}
@@ -96,7 +103,8 @@ const PostCollectionPage = <T extends FilterablePost>({
             />
           </label>
 
-          <label>
+          <button type="button" className="more" aria-expanded={more} onClick={()=>setMore(!more)}><FiSliders/> {more?"Close":"Filters"} {hasActiveFilters && !more?"•":""}</button>
+          {more && <> <label>
             <span>Keyword</span>
             <input
               type="search"
@@ -151,12 +159,12 @@ const PostCollectionPage = <T extends FilterablePost>({
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
             </select>
-          </label>
+          </label></>}
         </div>
 
-        <div className="content-filter-footer">
+        {(more||hasActiveFilters) && <div className="content-filter-footer">
           <p className={invalidDateRange ? 'content-filter-error' : ''} role={invalidDateRange ? 'alert' : undefined}>
-            {invalidDateRange ? 'Choose an end date on or after the start date.' : 'Filters update as you type.'}
+            {invalidDateRange ? 'Choose an end date on or after the start date.' : filters.tag?'Topic · '+filters.tag:more?'Filters update as you type.':''}
           </p>
           <button
             type="button"
@@ -166,8 +174,8 @@ const PostCollectionPage = <T extends FilterablePost>({
           >
             Clear filters
           </button>
-        </div>
-      </section>
+        </div>}
+      </section>}
 
       {currentPosts.length === 0 ? (
         <div className="content-list-empty">
@@ -178,68 +186,54 @@ const PostCollectionPage = <T extends FilterablePost>({
           )}
         </div>
       ) : (
-        <ul className={`${classPrefix}-post-list`}>
-          {currentPosts.map((post) => {
-            const tags = Array.isArray(post.frontmatter.tags) ? post.frontmatter.tags : [];
-            const postPath = `/${kind}/${post.slug}`;
 
-            return (
-              <li key={post.slug} className={`${classPrefix}-post-preview`}>
-                {post.frontmatter.cardImage && (
-                  <Link to={postPath} className="content-preview-image-link" aria-label={`Read ${post.frontmatter.title}`}>
-                    <img
-                      src={getImageUrl(post.frontmatter.cardImage, kind)}
-                      alt=""
-                      className={`${classPrefix}-preview-image`}
-                      loading="lazy"
-                    />
-                  </Link>
-                )}
-
-                <div className={`${classPrefix}-preview-content`}>
-                  <Link to={postPath} className="content-preview-title-link">
-                    <h2>{post.frontmatter.title}</h2>
-                  </Link>
-                  <time className={`${classPrefix}-preview-date`} dateTime={post.frontmatter.date}>
-                    {formatDate(post.frontmatter.date)}
-                  </time>
-
-                  {post.preview && (
-                    <div className={`${classPrefix}-preview-text markdown-preview`}>
-                      <MarkdownRenderer
-                        markdown={post.preview}
-                        allVaultNotes={EMPTY_VAULT_NOTES}
-                        vaultId={kind}
-                      />
-                    </div>
-                  )}
-
-                  <div className="content-preview-footer">
-                    {tags.length > 0 && (
-                      <ul className={`${classPrefix}-preview-tags content-preview-tags`} aria-label="Tags">
-                        {tags.map((tag) => (
-                          <li key={tag}>
-                            <button type="button" onClick={() => updateFilter('tag', tag)}>#{tag}</button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <Link to={postPath} className="content-preview-read-more">
-                      Read {itemLabel}<span aria-hidden="true"> →</span>
-                    </Link>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+        <>
+        <ul className="feed">
+        {currentPosts.map(({frontmatter,slug,preview,content,externalUrl},i)=>{
+          const {title,date,tags,cardImage}=frontmatter
+          const url='/'+kind+'/'+slug
+          if(kind==='projects')return <li className="project-preview" key={slug}>
+           <Link className="headline" to={url}>
+            {cardImage&&<img src={getImageUrl(cardImage,kind)} alt="" loading="lazy"/>}
+            <div><h2>{title} <span aria-hidden="true">→</span></h2>
+             {date&&<time>{dateLabel(date)}</time>}
+             {preview&&<p>{preview}</p>}
+            </div>
+           </Link>
+          </li>
+          if(kind==='research'&&externalUrl)return <li className="external-item" key={slug}>
+           <a className="headline" href={externalUrl} target="_blank" rel="noreferrer">
+            <h2>{title} <span className="external-arrow" aria-hidden="true">↗</span></h2>
+            <div className="external-meta">
+             {date&&<time dateTime={date.slice(0,10)}>{dateLabel(date)}</time>}
+             <span className="external-host">{externalHost(externalUrl)}</span>
+            </div>
+            {frontmatter.abstract&&<p className="external-summary">{frontmatter.abstract}</p>}
+           </a>
+          </li>
+          const excerpt=kind==='blog'&&(design==='moon'||mosaic||(design==='bloom'&&i===0))
+          return <li key={slug}>
+           <Link className="headline" to={url}>
+            {kind==='blog'&&<span className="minutes"><FiClock/>{duration(content)} min</span>}
+            <h2>{title}</h2>
+            {date&&<time dateTime={date.slice(0,10)}>{dateLabel(date)}</time>}
+           </Link>
+           {kind==='research'?<div className="abstract"><MarkdownRenderer markdown={content} allVaultNotes={EMPTY_VAULT_NOTES} vaultId={kind}/></div>
+            :excerpt&&<div className="synopsis"><MarkdownRenderer markdown={preview} allVaultNotes={EMPTY_VAULT_NOTES} vaultId={kind}/></div>}
+           {excerpt&&tags?.length? <div className="topics">{tags?.map(t=><button key={t} onClick={()=>{updateFilter('tag',t);document.getElementById('main')?.scrollTo(0,0)}}>{t}</button>)}</div>:null}
+          </li>
+        })}
         </ul>
+        {kind==='research'&&<ResearchNotes/>}
+        </>
       )}
 
+      </div></div>
       {totalPages > 1 && (
         <nav className="pagination-controls" aria-label={`${title} pagination`}>
           <button
             type="button"
-            onClick={() => setCurrentPage((page) => Math.max(page - 1, 1))}
+            onClick={()=>{setCurrentPage(currentPage-1);document.getElementById('main')?.scrollTo(0,0)}}
             disabled={currentPage === 1}
           >
             Previous
@@ -247,7 +241,7 @@ const PostCollectionPage = <T extends FilterablePost>({
           <span>Page {currentPage} of {totalPages}</span>
           <button
             type="button"
-            onClick={() => setCurrentPage((page) => Math.min(page + 1, totalPages))}
+            onClick={()=>{setCurrentPage(currentPage+1);document.getElementById('main')?.scrollTo(0,0)}}
             disabled={currentPage === totalPages}
           >
             Next
@@ -259,3 +253,4 @@ const PostCollectionPage = <T extends FilterablePost>({
 };
 
 export default PostCollectionPage;
+

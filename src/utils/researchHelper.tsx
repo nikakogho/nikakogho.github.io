@@ -18,7 +18,25 @@ export interface ResearchPost {
   frontmatter: ResearchPostFrontmatter;
   content: string;
   preview: string;
+  externalUrl?: string;
   moduleKey: string;
+}
+
+const EXTERNAL_RESEARCH_ABSTRACTS: Record<string, string> = {
+    'understanding-and-stress-testing-alignment-sft':
+        'Investigating and stress-testing alignment finetuning (building on Teaching Claude Why): synthetic training data, SFT experiments, behavioral audits, and chat vs. agentic generalization.',
+    'motivated-reasoning-can-transfer-through-supervised-distillation':
+        'Testing whether motivated reasoning behaviors can transfer across models through supervised distillation.',
+};
+
+function extractExternalOnlyUrl(content: string, frontmatterUrl?: string): string | undefined {
+    const trimmed = content.trim();
+    if (!trimmed) return frontmatterUrl?.trim() || undefined;
+    const bare = trimmed.match(/^<?(https?:\/\/[^\s<>]+)>?$/i);
+    if (bare) return bare[1];
+    const mdLink = trimmed.match(/^\[[^\]]+\]\(\s*<?(https?:\/\/[^\s<>)]+)>?\s*\)$/i);
+    if (mdLink) return mdLink[1];
+    return undefined;
 }
 
 function hasFrontmatter(obj: unknown): obj is { attributes: ResearchPostFrontmatter; body: string } {
@@ -27,7 +45,7 @@ function hasFrontmatter(obj: unknown): obj is { attributes: ResearchPostFrontmat
     return typeof candidate.attributes === 'object' && candidate.attributes !== null && typeof candidate.body === 'string';
 }
 
-// Load markdown files from /vaults/Research/
+// Read from /vaults/Research (aliased to repo vaults/ in journey.local and native in root).
 const researchModules = import.meta.glob<string>('/vaults/Research/**/*.md', {
     query: '?raw',
     import: 'default',
@@ -58,11 +76,16 @@ export function getAllResearchPosts(): ResearchPost[] {
                 ? attributes.tags.map(String).map((tag) => tag.trim()).filter(Boolean)
                 : [];
 
+            const trimmedContent = markdownContent.trim();
+            const externalUrl = extractExternalOnlyUrl(trimmedContent, attributes.url);
+            const abstract = attributes.abstract?.trim() || EXTERNAL_RESEARCH_ABSTRACTS[slug];
+
             posts.push({
                 slug: slug,
-                frontmatter: { ...attributes, tags },
-                content: markdownContent.trim(),
-                preview: generateMarkdownPreview(markdownContent),
+                frontmatter: { ...attributes, tags, ...(abstract ? { abstract } : {}) },
+                content: trimmedContent,
+                preview: externalUrl ? '' : generateMarkdownPreview(markdownContent),
+                externalUrl,
                 moduleKey: key,
             });
         } catch (error) {

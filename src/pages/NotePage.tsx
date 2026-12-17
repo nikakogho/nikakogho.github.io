@@ -1,3 +1,4 @@
+import graph from '../generated/nexus-graph.json'
 import React, { useState, useEffect, useMemo } from 'react';
 // Import useOutletContext to get data from VaultLayout
 import { useParams, Link, useLocation, useOutletContext } from 'react-router-dom';
@@ -9,7 +10,6 @@ import {
 } from '../utils/markdownHelper';
 // Import the context type definition from VaultLayout
 import { VaultOutletContext } from './VaultLayout';
-import { FiShare2 } from 'react-icons/fi';
 import { loadNexusNote } from '../data/nexusNotes';
 
 const NotePage: React.FC = () => {
@@ -32,6 +32,11 @@ const NotePage: React.FC = () => {
       setIsLoading(true); setError(null); setContent(null); setLoadedNormalizedPath('');
       if (!vaultId || notePath === undefined) { setError("Invalid vault or note path."); setIsLoading(false); return; }
       const normalizedPath = normalizeNoteName(notePath || '');
+      const currentNote = allVaultNotes.find((n) => n.fullPath === normalizedPath);
+      if (currentNote) {
+        const cleanTitle = currentNote.displayName === '🌌 Nexus' ? 'Nexus' : currentNote.displayName;
+        document.title = `${cleanTitle} · Nexus — Nika Koghuashvili`;
+      }
       const contentPromise = loadNexusNote(normalizedPath);
       if (contentPromise) {
         try {
@@ -133,16 +138,18 @@ const NotePage: React.FC = () => {
   if (error) { return <div>Error: {error} <Link to="/nexus">Back to Nexus</Link></div>; }
   if (!content) { return <div>Note content not available. <Link to="/nexus">Back to Nexus</Link></div>; }
 
+  const adjacent=new Set(graph.links.flatMap(({source,target})=>
+      target===loadedNormalizedPath?[source]:source===loadedNormalizedPath?[target]:[]))
+  const linked=graph.nodes.filter(n=>adjacent.has(n.id))
+  const start=loadedNormalizedPath==='-nexus'
   // --- Render Note Content Only ---
   // The surrounding layout (sidebar, toggle button) is now handled by VaultLayout
   return (
     <>
     <div className="note-header">
-     <h1>{noteTitle}</h1>
+     <h1>{noteTitle==='🌌 Nexus'?'Nexus':noteTitle}</h1>
+     <div className="note-stats">{start?<><span>{allVaultNotes.length.toLocaleString('en-GB')} notes</span><span>{graph.links.length.toLocaleString('en-GB')} connections</span></>:<><Link to="/nexus">Nexus</Link><span>{linked.length} connected {linked.length===1?'note':'notes'}</span></>}</div>
 
-      <Link to="/nexus/graph" className="graph-view-button" title="Open Graph View">
-          <FiShare2 />
-      </Link>
     </div>
 
       {/* Render the actual markdown content */}
@@ -152,6 +159,7 @@ const NotePage: React.FC = () => {
           currentNotePath={loadedNormalizedPath}
           vaultId="nexus"
       />
+      {!start&&linked.length>0&&<section className="further"><h2>Connected notes</h2>{linked.map(n=><Link key={n.id} to={'/nexus/notes/'+n.id}>{n.name}<span>→</span></Link>)}</section>}
     </>
   );
 };

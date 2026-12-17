@@ -1,0 +1,41 @@
+.graph-view-page .knowledge-map__bar .views,.vault-toolbar .views{position:static;padding:0;width:auto;height:auto;flex:none}
+.graph-view-page .knowledge-map__bar .views a,.vault-toolbar .views a{font-size:15px}
+.vault-workspace .vault-toolbar{padding-block:14px;gap:10px 20px}
+.vault-workspace .vault-sidebar-toggle{margin:0;order:0}.vault-toolbar .views{order:3;margin-left:auto}
+.vault-workspace .vault-breadcrumb{flex:1}
+.vault-workspace .note-search{display:block;width:calc(100% - 24px);padding:8px 10px;margin:10px 12px 0;border:1px solid var(--line);background:var(--bg);border-radius:var(--edge);font-size:14px}
+.vault-workspace .matches{overflow-wrap:anywhere;font-size:14px}
+.vault-workspace .vault-tree-scroll{max-height:calc(100svh - 265px)}
+.vault-workspace .note-page-sidebar{top:24px;max-height:calc(100svh - 48px)}
+.start-note .note-header{margin:8px 0 20px}
+.start-note .note-header h1{font-size:clamp(52px,5.5vw,76px)}
+.start-note ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));padding:0;list-style:none;border-top:1px solid var(--line);gap:0 22px}
+.start-note ul li{border-bottom:1px solid var(--line)}
+.start-note ul li a{display:flex;align-items:center;justify-content:space-between;font:500 16px/1.4 var(--body);text-decoration:none;padding:12px 0;gap:10px}
+.start-note ul li a:after{content:"↗";font:16px var(--body)}
+.start-note ul li a:hover{color:var(--ink)}
+.start-note .markdown-heading .section-anchor{position:absolute}
+.start-note .markdown-heading{margin-bottom:8px}
+@media(max-width:960px){
+ .vault-workspace .vault-breadcrumb{order:4;flex-basis:100%}
+ .vault-workspace .vault-toolbar{flex-wrap:wrap}
+}
+@media(max-width:900px){
+ .vault-workspace .note-page-sidebar{max-height:355px}
+ .vault-workspace .vault-tree-scroll{max-height:213px}
+ .vault-workspace .note-search{font-size:16px}
+}
+@media(max-width:760px){
+ .vault-workspace .vault-toolbar{gap:8px}
+ .vault-toolbar .views a{padding-inline:8px}
+ .vault-workspace .vault-sidebar-toggle{font-size:13px;padding:8px}
+ .vault-toolbar .views{gap:3px}
+ .start-note ul{grid-template-columns:1fr 1fr;font-size:15px}
+ .start-note ul li a{font-size:15px}
+}
+@media(max-width:380px){
+ .vault-toolbar .views svg{display:none}
+ .mast .tools{gap:4px}
+}
+
+.graph-view-page .knowledge-map__bar .views,.shell.inside .vault-workspace .vault-toolbar .views{width:auto;margin:0;padding:0}

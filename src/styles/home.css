@@ -1,0 +1,5 @@
+#life{margin-block:clamp(74px,8vw,136px)}
+.life-title,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+.life-title a{font-size:15px}
+#life>p{max-width:59ch;color:var(--muted);font-size:18px;margin:18px 0 40px}
+footer{border-top:1px solid var(--line);padding:26px 0 48px;font-size:13px}

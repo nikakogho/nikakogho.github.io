@@ -1,3 +1,6 @@
+// The local preview can display new Obsidian embeds before Cloudinary sync.
+const projectAssets=import.meta.glob<string>('/vaults/Projects/**/images/**/*.{png,jpg,jpeg,webp,gif,svg,avif}',{query:'?url',import:'default',eager:true})
+const localProjects=new Map(Object.entries(projectAssets).map(([key,url])=>[key.split('/').pop()!.toLowerCase(),url]))
 const imageProvider = import.meta.env.VITE_IMAGE_PROVIDER?.toLowerCase();
 const cloudinaryCloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const cloudinaryTransformations = import.meta.env.VITE_CLOUDINARY_TRANSFORMATIONS || 'f_auto,q_auto'; // Default transformations
@@ -19,7 +22,13 @@ export function getImageUrl(imagePath: string, vaultId: string): string {
         .replace(/^<|>$/g, '')
         .replace(/^\.\//, '')
         .replace(/^\//, '');
-    //console.log('Image provider is :', imageProvider); // Debugging
+    if (vaultId === 'projects' && typeof location !== 'undefined' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+        const file = cleanImagePath.split('/').pop()!.split(/[?#]/)[0];
+        let name = file;
+        try { name = decodeURIComponent(file); } catch { /* literal percent in filename */ }
+        const local = localProjects.get(name.toLowerCase());
+        if (local) return local;
+    }
     if (imageProvider === 'cloudinary') {
         if (!cloudinaryCloudName) {
             console.warn("VITE_CLOUDINARY_CLOUD_NAME is not set.");

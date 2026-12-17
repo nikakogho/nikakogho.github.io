@@ -1,0 +1,134 @@
+export type Point={x:number,y:number}
+const tau=Math.PI*2
+const lengthBetween=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
+
+// Restrict a polygon to one side of a straight cut.
+function clip(points:Point[],side:(p:Point)=>number){
+ const result:Point[]=[]
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length]
+  const u=side(a),v=side(b)
+  if(u>=0)result.push(a)
+  if(u*v<0)result.push({x:a.x+(b.x-a.x)*u/(u-v),y:a.y+(b.y-a.y)*u/(u-v)})
+ }
+ return result
+}
+
+export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,compact=false){
+ const count=1+Math.floor(Math.random()*6)
+ const origins:Point[]=hit?[hit]:[]
+ while(origins.length<count){
+  const p={x:(.05+.9*Math.random())*w,y:(.05+.9*Math.random())*h}
+  if(origins.every(q=>lengthBetween(p,q)>.17*Math.min(w,h)))origins.push(p)
+ }
+ const chips:{path:Path2D,vertices:Point[],x:number,y:number,radius:number,start:number,spin:number,gravity:number,drift:number,color:string,offset:number}[]=[]
+ const impacts=new Path2D(),cracks=new Path2D(),hairlines=new Path2D()
+ const step=Math.max(w,h)/(compact?18:24)
+ const strikes:{x:number,y:number,core:number}[]=[]
+ for(const origin of origins){
+  // Adjacent impact patterns meet at their perpendicular bisector.
+  const cuts=[(p:Point)=>p.x,(p:Point)=>w-p.x,(p:Point)=>p.y,(p:Point)=>h-p.y]
+  for(const q of origins)if(q!==origin){
+   cuts.push(p=>((q.x+origin.x)/2-p.x)*(q.x-origin.x)+((q.y+origin.y)/2-p.y)*(q.y-origin.y))
+  }
+  let cell=[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}]
+  for(const cut of cuts.slice(4))cell=clip(cell,cut)
+  const reach=Math.max(...cell.map(p=>lengthBetween(p,origin)))
+  const size=.55+Math.random()*1.12
+  const phase=Math.random()*tau,oval=.12+Math.random()*.19
+  function split(points:Point[]){
+   for(const cut of cuts){
+    points=clip(points,cut)
+    if(points.length<3)return
+   }
+   // Clipping at a frame edge can introduce extra vertices.
+   for(let i=1;i<points.length-1;i++){
+    const a=points[0],b=points[i],d=points[i+1]
+    if(Math.abs((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x))<.1)continue
+    bisect(a,b,d,!compact)
+   }
+  }
+  function bisect(a:Point,b:Point,d:Point,again:boolean){
+    // Bisect the longest edge to avoid creating unnecessarily thin shards.
+    const ab=lengthBetween(a,b),bd=lengthBetween(b,d),da=lengthBetween(d,a)
+    if(bd>ab&&bd>=da)[a,b,d]=[b,d,a]
+    else if(da>ab)[a,b,d]=[d,a,b]
+    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}
+    if(again){
+     bisect(a,mid,d,false)
+     bisect(mid,b,d,false)
+    }else{
+     addShard(a,mid,d)
+     addShard(mid,b,d)
+    }
+  }
+  function addShard(a:Point,b:Point,d:Point){
+    const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3
+    const radius=Math.max(...[a,b,d].map(p=>lengthBetween(p,{x,y})))
+    const offset=4*(Math.floor(y)*w+Math.floor(x))
+    const color='rgb('+pixels[offset]+','+pixels[offset+1]+','+pixels[offset+2]+')'
+    const path=new Path2D()
+    path.moveTo(a.x,a.y);path.lineTo(b.x,b.y);path.lineTo(d.x,d.y);path.closePath()
+    const start=lengthBetween(origin,{x,y})
+    chips.push({path,vertices:[a,b,d],offset,x,y,radius,start,color,spin:Math.random()-.5,
+     drift:(Math.random()-.5)*step*1.5,gravity:.74+Math.random()*.28})
+  }
+  const spokes=(compact?23:34)+Math.floor(Math.random()*10)
+  const rotation=Math.random()*tau
+  const angles=Array.from({length:spokes},(_,i)=>rotation+(i+Math.random()*.56)*tau/spokes)
+  // Long primary fractures, short splinters and occasional secondary forks.
+  const rays=angles.map((_,i)=>i%4===0||Math.random()<.1
+   ? 6+Math.floor(Math.random()*25):1+Math.floor(Math.random()*5))
+  const contours=angles.map(a=>oval*Math.sin(2*a+phase)+.1*Math.sin(3*a-phase)+.05*Math.cos(5*a+phase))
+  let previous=angles.map(()=>origin)
+  for(let r=step*.14*size,band=0;r<reach+step*4;r+=Math.min(step,r*.86),band++){
+   const ring=angles.map((angle,i)=>{
+    const distance=r+contours[i]*Math.min(r,step)+(Math.random()-.5)*Math.min(r*.29,step*.45)
+    const direction=angle+(Math.random()-.5)*Math.min(.04,step*.18/r)
+    return {x:origin.x+Math.cos(direction)*distance,y:origin.y+Math.sin(direction)*distance}
+   })
+   if(band===2)strikes.push({...origin,core:Math.max(...ring.map(p=>lengthBetween(p,origin)))+3})
+   for(let i=0;i<spokes;i++){
+    const j=(i+1)%spokes
+    const a=previous[i],b=previous[j],d=ring[i],e=ring[j]
+    split([a,d,e]);if(a!==origin)split([a,e,b])
+    const edges:[Point,Point,Path2D][]=[]
+    const arc=Math.sin(angles[i]*3+phase)+.68*Math.cos(angles[i]*5-phase)
+    if(band===2&&arc>-.48)edges.push([d,e,arc>.05?impacts:cracks])
+    else if(band<4&&Math.random()<.48)edges.push([d,e,band===0?cracks:hairlines])
+    else if(band>=4&&band<Math.min(rays[i],rays[j])&&Math.random()<.22)edges.push([d,e,hairlines])
+    if(band<rays[i]){
+     edges.push([a,d,band===0&&Math.random()<.46?impacts:rays[i]>6&&band<rays[i]*.56?cracks:hairlines])
+     if(band>0&&band<4&&Math.random()<.4)edges.push([a,e,hairlines])
+     if(band>=4&&Math.random()<.13){
+      // Fork off at a shallow angle and taper toward the adjacent ray.
+      const k=.1+Math.random()*.28
+      edges.push([a,{x:d.x+k*(e.x-d.x),y:d.y+k*(e.y-d.y)},hairlines])
+     }
+    }
+    for(const [from,to,path] of edges){
+     let line=[from,to]
+     for(const cut of cuts){
+      const u=cut(line[0]),v=cut(line[1])
+      if(u<0&&v<0){line=[];break}
+      if(u<0||v<0)line[u<0?0:1]={x:line[0].x+(line[1].x-line[0].x)*u/(u-v),y:line[0].y+(line[1].y-line[0].y)*u/(u-v)}
+     }
+     if(line.length){
+      path.moveTo(line[0].x,line[0].y);path.lineTo(line[1].x,line[1].y)
+     }
+    }
+   }
+   previous=ring
+  }
+ }
+ const farthest=chips.reduce((max,chip)=>Math.max(max,chip.start),0)
+ for(const chip of chips){
+  const delayMs=1+Math.floor(Math.random()*20)
+  // Each cell belongs to its nearest strike. Keep a small jittered core.
+  const near=step*.95
+  const fraction=Math.max(0,chip.start-near)/(farthest-near)
+  chip.start=(delayMs+(500-delayMs)*fraction)/1000
+ }
+ chips.sort((a,b)=>a.start-b.start)
+ return {chips,strikes,impacts,cracks,hairlines,farthest}
+}

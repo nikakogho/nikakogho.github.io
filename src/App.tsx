@@ -4,11 +4,11 @@ import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import { ThemeProvider } from './context/ThemeContext';
 
-const SecretPage = lazy(() => import('./pages/SecretPage'));
 const VaultLayout = lazy(() => import('./pages/VaultLayout'));
 const VaultHomeRedirect = lazy(() => import('./components/VaultHomeRedirectComponent'));
 const NotePage = lazy(() => import('./pages/NotePage'));
 const GraphViewPage = lazy(() => import('./pages/GraphViewPage'));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
 const BlogListPage = lazy(() => import('./pages/BlogListPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const ResearchListPage = lazy(() => import('./pages/ResearchListPage'));
@@ -29,8 +29,7 @@ function App() {
         <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-
-            <Route path="/secrets/*" element={<SecretPage />} />
+            <Route path="/about" element={<HomePage />} />
 
             {/* Vault Routes */}
             <Route path="/nexus/graph" element={<GraphViewPage />} />
@@ -39,13 +38,14 @@ function App() {
               <Route path="notes/*" element={<NotePage />} />
             </Route>
 
-            {/* Blog Routes*/}
+            {/* Blog Routes */}
             <Route path="/blog" element={<BlogListPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
 
-            {/* Research Routes - Added */}
+            {/* Research Routes */}
             <Route path="/research" element={<ResearchListPage />} />
             <Route path="/research/:slug" element={<ResearchPostPage />} />
+            <Route path="/projects/:slug?" element={<ProjectsPage />} />
 
             {/* Catch-all Not Found Route */}
             <Route path="*" element={<NotFoundPage />} />

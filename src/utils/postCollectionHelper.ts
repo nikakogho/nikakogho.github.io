@@ -13,11 +13,13 @@ export interface FilterablePost {
   slug: string;
   content: string;
   preview: string;
+  externalUrl?: string;
   frontmatter: {
     title: string;
     date: string;
     tags?: string[];
     cardImage?: string;
+    abstract?: string;
   };
 }
 
@@ -111,7 +113,7 @@ export function generateMarkdownPreview(content: string): string {
   const firstContentBlock = blocks.find((block) => {
     const isHeadingOnly = /^#{1,6}\s+[^\n]+$/.test(block);
     const isImageOnly = /^!\[[^\]]*\]\([^)]*\)$/.test(block) || /^!\[\[[^\]]+\]\]$/.test(block);
-    return !isHeadingOnly && !isImageOnly;
+    return !isHeadingOnly && !isImageOnly && !/^\[Link\]\(.+\)$/i.test(block);
   });
 
   return firstContentBlock ?? '';

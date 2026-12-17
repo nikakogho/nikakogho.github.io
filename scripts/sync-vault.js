@@ -43,6 +43,7 @@ const vaultConfigs = [
     { id: 'nexus', baseDir: 'Nexus' },
     { id: 'blog', baseDir: path.join('vaults', 'Blog') },
     { id: 'research', baseDir: path.join('vaults', 'Research') },
+    { id: 'projects', baseDir: path.join('vaults', 'Projects') },
 ];
 const vaultBaseDirs = vaultConfigs.map(({ baseDir }) => baseDir);
 const skipGit = process.argv.includes('--skip-git') || process.env.SKIP_GIT_SYNC === '1';

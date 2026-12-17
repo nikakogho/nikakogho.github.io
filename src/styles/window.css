@@ -1,0 +1,76 @@
+body{min-width:0}
+.landing .credit{bottom:22px;right:max(7%,88px)}
+.panel .credit{right:max(12%,80px)}
+.scene0 .panel .credit,.record .panel .credit{right:0}
+.scene0 .panel{max-height:83vw;min-height:0}
+.record .panel{min-height:0}
+[data-design=glass] .scene0 .panel{max-height:none}
+[data-design=path] .landing{
+ background:#18242f;
+ --muted:#e0dfd6;
+}
+[data-design=path] .landing .paint.art6{
+ left:0;mask-image:none;container-type:size;
+}
+[data-design=path] .landing .art6 img{
+ --scene:max(100cqw,100cqh);
+ position:absolute;top:46.8%;height:auto;
+ left:calc(50% - .2055 * var(--scene));width:calc(.731 * var(--scene));
+ transform:translateY(-47%);
+ mask-image:linear-gradient(90deg,transparent 3.5%,#000 9%);
+}
+[data-design=path] .landing .paint.art6:after{
+ background:linear-gradient(90deg,#0c1520b3,#0b1421d1 13%,#0c1625ce 28%,#101c2ab5 35%,#121e2a28 45%,transparent 52%),
+            linear-gradient(0deg,#090b10ec,transparent 21%);
+}
+[data-design=path] .landing :is(.direct,.nameplate,.where){text-shadow:0 1px 4px #060e18ad}
+[data-design=path] .landing .credit{flex-wrap:wrap;justify-content:flex-end;max-width:54%}
+[data-design=path] .landing .credit span{color:#e4dfd4}
+@media(max-width:1080px){
+ .rail8{font-size:14px;padding:0 2.7vw}.rail8 nav{gap:1.75vw}.moniker{font-size:21px}
+ .compare8>nav{gap:18px}.compare8>nav span{font-size:13px}
+ .compare8 header span{font-size:13px}.compare8 h1{font-size:35px}
+ .compare8 section{grid-template-columns:1fr}
+ .credit{font-size:12px}
+ [data-design=moon] .landing{padding-left:58vw;padding-right:4vw}
+ [data-design=moon] .landing .paint{right:44%}
+ [data-design=moon] .landing .paint img{object-position:67% center}
+ [data-design=moon] .direct small{font-size:12px}
+ [data-design=moon] .direct a{font-size:24px}
+ [data-design=glass] .landing{gap:2vh 21vw;padding:6vh 3vw}
+ [data-design=glass] .landing .paint{left:2vw}
+ [data-design=glass] .landing .where div{gap:11px}
+ [data-design=glass] .landing .where a{font-size:14px}
+ [data-design=glass] .direct{width:19vw}
+ [data-design=glass] .direct a{gap:4px}
+ [data-design=glass] .act .panel{height:34vh}
+ [data-design=glass] .act .credit{font-size:11px}
+ [data-design=glass] .act .words h2{font-size:26px}
+ [data-design=bloom] .landing{padding-left:5vw}
+ [data-design=bloom] .landing .direct{flex-wrap:wrap;max-width:40vw}
+ [data-design=path] .landing .paint:after{background:linear-gradient(90deg,#170f10,#170f10b8 32%,transparent 78%),linear-gradient(0deg,#100b0ded,transparent 26%)}
+ .record{grid-template-columns:34vw 1fr;gap:2vw;padding-right:2vw}
+ .record .panel{max-height:55vw}.record .credit{font-size:11px}
+ .history9{line-height:1.25}
+ .library .reader .content-list-header{padding-right:10vw}
+ .library .pigment{opacity:.52}
+}
+
+[data-design=moon] .act .words{padding-left:2vw;padding-right:5vw}
+[data-design=moon] .scene0 .panel{max-height:76vw}
+[data-design=path] .scene0 .panel{max-height:78vw}
+[data-design=glass] .landing .where{text-shadow:0 1px 4px #031116,0 1px 8px #031116}
+[data-design=glass] .landing .nameplate h1{max-width:6em}
+[data-design=glass] .landing .where a{color:var(--ink)}
+[data-design=glass] .landing .where>a{color:var(--accent)}
+[data-design=glass] .landing .where a:hover{color:var(--accent)}
+
+
+[data-design=path] .mural{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+[data-design=path] .nameplate p{max-width:min(37vw,42ch);line-height:1.48;text-wrap:balance}
+.landing .mural-hit,.landing .mural-hit:hover{
+ position:absolute;inset:0 0 0 50%;border:none;background:transparent;padding:0;
+ cursor:url('/hammer.svg') 4 5,pointer
+}
+.landing .mural-hit:focus-visible{outline:2px solid var(--accent);outline-offset:-5px}
+@media(max-height:720px){[data-design=path] .landing{gap:3vh;padding-bottom:10vh}}

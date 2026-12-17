@@ -1,4 +1,4 @@
-export type ProfileLinkId = 'github' | 'linkedin' | 'email' | 'youtube' | 'x';
+export type ProfileLinkId = 'github' | 'linkedin' | 'email' | 'youtube' | 'x' | 'lesswrong';
 
 export interface ProfileLink {
   id: ProfileLinkId;
@@ -42,6 +42,13 @@ export const profileLinks: ProfileLink[] = [
     label: 'X',
     ariaLabel: 'Nika Koghuashvili on X',
     href: 'https://x.com/nikakogho',
+    external: true,
+  },
+  {
+    id: 'lesswrong',
+    label: 'LessWrong',
+    ariaLabel: 'Nika Koghuashvili on LessWrong',
+    href: 'https://www.lesswrong.com/users/nika-koghuashvili',
     external: true,
   },
 ];

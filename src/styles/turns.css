@@ -1,0 +1,33 @@
+.gallery,.gallery h1,.gallery h2{color:var(--ink)}.gallery :is(p,small,nav button){color:var(--muted)}
+.gallery :is(nav,header){background:var(--bg);border-color:var(--line)}
+.gallery nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gallery a figure{border-color:var(--line)}
+.gallery a:hover figure{border-color:var(--accent)}
+.mast{min-height:65px}.brand{font-size:26px}.spark,.compare:hover{color:var(--accent)}.tools{gap:10px}.compare{padding:8px}
+:is(:root[data-design=studio],:root[data-design=town]) .mast{font:21px/1 var(--head)}
+:is(:root[data-design=studio],:root[data-design=town]) .brand{font-size:27px}
+.shell.inside .vault-workspace .vault-toolbar .views{margin-left:auto}
+.shell .vault-workspace .vault-toolbar .vault-sidebar-toggle{margin:0;order:-1}
+.content-list-header,.start-note .note-header{padding:22px 0;color:var(--ink);background:none;border-bottom:1px solid var(--line);min-height:120px}
+.bio h1{font-size:clamp(44px,5.1vw,82px);line-height:.95}
+.bio p{margin-top:18px}.bio p a,.bio i{color:var(--accent)}.bio i{margin-inline:6px}
+.social{margin-top:15px;gap:20px}.social .resume{font:500 14px var(--sans)}
+.index a,.line,.sections,.pageTools,.handle,.dock,.files{display:flex;align-items:center;gap:16px}
+.index a{border-bottom:1px solid var(--line);padding:16px 0}
+.index small{margin-left:auto;color:var(--muted);font:14px var(--body)}.index svg{color:var(--accent)}
+.plate1{background-position:100% 0}.plate2{background-position:0 100%}.plate3{background-position:100% 100%}
+.hopes{display:flex;gap:24px}.hopes figure{flex:1}.hopes img{width:100%;aspect-ratio:1.45;object-fit:cover;display:block;margin-bottom:10px}
+.hopes figcaption{font:var(--weight) 28px/1.1 var(--head);letter-spacing:var(--tracking)}
+.detail{width:min(100%,1010px);margin:4vh auto}
+.line{justify-content:space-between;margin-bottom:24px}
+.line h2{font-size:42px}.line a{color:var(--accent)}
+.sections{gap:8px 22px;padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:24px;flex-wrap:wrap}
+.sections a[aria-current=page]{text-decoration:underline;color:var(--accent);text-underline-offset:6px}
+.narrative{display:grid;grid-template-columns:37% 1fr;gap:5%}
+.episode{margin-bottom:16px}.episode:last-child{margin-bottom:0}
+.episode small{font:12px var(--mono);color:var(--accent)}
+.episode h3{font-size:27px;margin:2px 0 5px}
+.episode p{line-height:1.45}
+.episode a{display:block;margin-top:5px;font:14px var(--body);color:var(--accent)}
+.episode a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

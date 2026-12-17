@@ -1,0 +1,19 @@
+.ambience-control span{display:none}
+.ambience-toggle[aria-pressed=true]{color:var(--accent)}
+.social,.social a{display:flex;align-items:center}
+.social{gap:21px;margin-top:20px}
+.social a{min-height:36px;font-size:18px;gap:4px}
+.social a:hover{transform:translateY(-2px)}
+.social span{display:none}
+.social .resume{font:23px var(--head)}
+.social .resume svg{font-size:16px}
+/* The same place carries through the archives and reading views. */
+.content-list-header,.start-note .note-header{padding:26px 32px;min-height:168px;background:linear-gradient(90deg,#070c1de8, #070c1d82 35%, transparent 80%),var(--art) var(--position)/cover;color:#fff5dd;border-radius:var(--edge);display:flex;align-items:start;flex-direction:column;justify-content:center;gap:5px}
+.content-list-count{font:20px var(--head);color:inherit}
+.start-note .note-header{min-height:145px;margin:6px 0 24px}
+.content-preview-title-link h2{font-size:clamp(31px,3vw,43px);line-height:1.02}
+main>article>h1:first-child{font-size:clamp(36px,4vw,56px);line-height:1.03;color:var(--accent)}
+.note-header h1{color:var(--accent)}
+.start-note .note-header h1{color:inherit}
+h2.markdown-heading{font-size:1.9em}
+h3.markdown-heading{font-size:1.55em}
