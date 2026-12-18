@@ -11,13 +11,12 @@ categories:
 tags:
   - Braitenberg
   - Emergence
-  - Unity2D
 ---
-In a short classic, Valentino Braitenberg demonstrates that minimal sensor → motor loops can produce behaviors—fear, curiosity, even “love”—that feel indistinguishable from true life.
+In a short classic, Valentino Braitenberg demonstrates that minimal sensor → motor loops can produce behaviors of fear, curiosity, “love” etc very similar to biological ones.
 
 That realization flips a switch: **what if our own thoughts and emotions are nothing more than layers of clever wiring?** If a toy car can mimic “curiosity” with five lines of logic, where does true consciousness begin?
 
-My **code** for Unity2D demos will follow soon. For now, here’s the **empty** GitHub repo as a placeholder:  
+My **code** for Unity2D demos will follow in this repo:
 https://github.com/nikakogho/BraitenbergPlayground
 
 ## Questions to ponder

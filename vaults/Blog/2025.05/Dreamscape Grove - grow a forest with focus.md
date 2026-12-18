@@ -11,22 +11,8 @@ tags:
 
 I just released **Dreamscape Grove**, a Windows stand-alone game that lets you cultivate a low-poly forest **purely by staying focused**, using **neurofeedback** to train your focus.  
 
-- [Here](https://youtu.be/EU_obsIUCwc) is the dev-diary video walkthrough and a link to try it yourself.
+- [Here](https://youtu.be/EU_obsIUCwc) is the video explainer + walkthrough and a link to try it yourself.
 - [Here](https://github.com/nikakogho/DreamscapeGrove) is the GitHub repo for source code.
-
-## What’s neurofeedback, anyway ? 🧠
-BCI 101 – EEG headsets pick up tiny voltage changes when millions of neurons fire together.
-
-Focus metric – A simple ratio of theta : beta bands correlates with attention.
-
-Neurosity Crown already streams a focus value (0-1) that updates ~4 Hz – perfect for real-time feedback.
-
-## How Dreamscape Grove works 🌲
-focus-osc-bridge.js logs into the Crown, rebroadcasts /focus.
-
-FocusManager in Unity updates every frame.
-
-TreeSpawnController spawns saplings while focus > threshold; neglect shrinks the forest.
 
 ## Try it!
 Download latest DreamscapeGrove Windows ZIP from [here](https://github.com/nikakogho/DreamscapeGrove/releases).
