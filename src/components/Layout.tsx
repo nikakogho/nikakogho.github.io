@@ -6,7 +6,7 @@ export const menu=[['About me','/about','My background'],['Research','/research'
 
 const ROUTE_META:Record<string,{title:string,description:string}>={
  '/': {
-  title:'Nika Koghuashvili — AI Alignment Research',
+  title:'Nika Koghuashvili',
   description:'Nika Koghuashvili — AI alignment researcher at LASR Labs. Essays, research, personal projects, and Nexus, a personal wiki on intelligence, biology, and the future.'
  },
  '/about': {
