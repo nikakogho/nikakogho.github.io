@@ -48,7 +48,6 @@ function pickSciFiCovers():CollageShot[]{
 type Card={title:string,by:string,url:string,image:string}
 const video='https://www.youtube.com/watch?v=UWJwksQClcM'
 const treesVideo='https://www.youtube.com/watch?v=EU_obsIUCwc'
-const urbexVideo='https://www.youtube.com/watch?v=C5FuL1tFehA'
 const channel='https://www.youtube.com/@Playground_Of_Tomorrow/'
 const cloudCover='https://drive.google.com/thumbnail?id=1az1BzbF2v3JRJIDW7bCgHGEONEuzxOJN&sz=w2000'
 const better={title:'Better Futures',by:'Forethought',url:'https://www.forethought.org/research/introducing-better-futures',image:'/ink-study.webp'}
@@ -56,7 +55,6 @@ const culture={title:'The Culture',by:'Iain M. Banks',url:'https://www.hachetteb
 const alignment={title:'AI alignment',by:'Nexus',url:'/nexus/notes/horizon/ai/ai-alignment/ai-alignment',image:'/lattice.webp'}
 const books='/about?part=5'
 const sequences='https://www.lesswrong.com/rationality'
-const groups=['https://www.facebook.com/groups/luciddreamingPLANIT/','https://www.facebook.com/groups/1061578314048618/']
 
 type CollageArt={src:string,alt:string}
 type CollageShot=CollageArt&{left:number,top:number,angle:number,z:number}
@@ -396,21 +394,20 @@ function TouchDrawer({topic}:{topic:string}){
   return <div className="touch-drawer" role="region" aria-label="Lucid dreaming">
    <img className="touch-dream-img" src="/dream-underwater.webp" alt="Lucid dreaming illustration" loading="lazy"/>
    <div className="touch-links">
-    <a className="touch-pill" href={groups[0]} target="_blank" rel="noreferrer">Lucid Dreaming PLANIT <FiArrowUpRight/></a>
-    <a className="touch-pill" href={groups[1]} target="_blank" rel="noreferrer">Lucid Dreaming group <FiArrowUpRight/></a>
+    <Link className="touch-pill" to="/about?section=lucid-dreaming">Lucid dreaming in About me <FiArrowRight/></Link>
    </div>
   </div>
  }
  if(topic==='battle'||topic==='urbex'){
   const pool=topic==='battle'?battleArt:urbexArt.slice(0,8)
-  const href=topic==='battle'?'https://warhammer40000.com/':urbexVideo
-  const cta=topic==='battle'?'Open Warhammer 40K':'Watch climb video'
+  const dest=topic==='battle'?'/about?section=warhammer':'/about?section=urbex'
+  const cta=topic==='battle'?'Warhammer 40K in About me':'Urbex in About me'
   return <div className="touch-drawer" role="region" aria-label={topic==='battle'?'Warhammer 40K':'Urbex'}>
    <div className="touch-strip">
     {pool.map(art=><img key={art.src} src={art.src} alt={art.alt} loading="lazy"/>)}
    </div>
    <div className="touch-links">
-    <a className="touch-pill" href={href} target="_blank" rel="noreferrer">{cta} <FiArrowUpRight/></a>
+    <Link className="touch-pill" to={dest}>{cta} <FiArrowRight/></Link>
    </div>
   </div>
  }
@@ -570,7 +567,7 @@ export default function Interests(){
    }
   }}
   onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}>
-  <p className="interests-heading">Some of my interests are <span className="interests-cue">{touchMode?'(tap to explore)':'(hover to explore)'}</span></p>
+  <p className="interests-heading">Some of my interests are{touchMode&&<span className="interests-cue"> (tap to explore)</span>}</p>
   <ul>
    <li>
     {interest('trans',video,'Transhumanism')}
@@ -581,11 +578,11 @@ export default function Interests(){
     {touchMode&&(touchTopic==='worlds'||touchTopic==='means')&&<TouchDrawer topic={touchTopic}/>}
    </li>
    <li>
-    {interest('dream',groups[0],'Lucid')} {interest('dream',groups[1],'dreaming')}
+    {interest('dream','/about?section=lucid-dreaming','Lucid dreaming')}
     {touchMode&&touchTopic==='dream'&&<TouchDrawer topic="dream"/>}
    </li>
    <li>
-    {interest('battle','https://warhammer40000.com/','Warhammer 40K')}
+    {interest('battle','/about?section=warhammer','Warhammer 40K')}
     {touchMode&&touchTopic==='battle'&&<TouchDrawer topic="battle"/>}
    </li>
    <li>
@@ -603,7 +600,7 @@ export default function Interests(){
     {touchMode&&touchTopic==='nonsense'&&<TouchDrawer topic="nonsense"/>}
    </li>
    <li>
-    {interest('urbex',urbexVideo,'Urbex')}
+    {interest('urbex','/about?section=urbex','Urbex')}
     {touchMode&&touchTopic==='urbex'&&<TouchDrawer topic="urbex"/>}
    </li>
    <li>{interest(null,'/about?section=interests','More')}</li>

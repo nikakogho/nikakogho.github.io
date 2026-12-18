@@ -209,6 +209,34 @@ function CosplayGalleryEntry({entry,onOpen}:{entry:CosplayEntry,onOpen:(state:Li
  </div>
 }
 
+function UrbexVideoEmbed(){
+ const [playing,setPlaying]=useState(false)
+ return <div className="urbex-video-card">
+  <div className="video-thumb">
+   {playing?(
+    <iframe
+     src="https://www.youtube-nocookie.com/embed/C5FuL1tFehA?autoplay=1"
+     title="Visiting a large bunker — YouTube"
+     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+     allowFullScreen
+    />
+   ):(
+    <button type="button" className="urbex-video-trigger" onClick={()=>setPlaying(true)} aria-label="Play Visiting a large bunker on YouTube">
+     <img src="https://i.ytimg.com/vi/C5FuL1tFehA/hqdefault.jpg" alt="Visiting a large bunker (YouTube video)" loading="lazy" decoding="async"/>
+     <span className="play-badge" aria-hidden="true"><FiPlay/></span>
+     <span className="yt-corner-badge">YouTube</span>
+    </button>
+   )}
+  </div>
+  <div className="showcase-video-meta">
+   <strong>Visiting a large bunker</strong>
+   <a href="https://www.youtube.com/watch?v=C5FuL1tFehA" target="_blank" rel="noreferrer">
+    Watch on YouTube <FiArrowUpRight aria-hidden="true"/>
+   </a>
+  </div>
+ </div>
+}
+
 function UrbexCarousel({onOpen}:{onOpen:(state:LightboxState)=>void}){
  const trackRef=useRef<HTMLDivElement>(null)
  const slide=(dir:number)=>{
@@ -530,9 +558,7 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
     <h3>Urbex</h3>
     <p>My friends and I like to explore places, sometimes underground.</p>
     <UrbexCarousel onOpen={onOpenLightbox}/>
-    <div className="depth-link-row">
-     <a href="https://www.youtube.com/watch?v=C5FuL1tFehA" target="_blank" rel="noreferrer">Visiting a large bunker <FiArrowUpRight aria-hidden="true"/></a>
-    </div>
+    <UrbexVideoEmbed/>
    </article>
 
    <article id="nonsense" className="depth-card depth-card-wide depth-nonsense-card">
