@@ -49,6 +49,7 @@ print("Final:", topk_tokens(logits[0, pos, :], k=8))
 - [[J-Lens]]
 	- [[Template Lens]]
 	- [[Oracle Lens]]
+	- [[J++ Lens]]
 	- [[R-Lens]]
 - [[Activation Oracles]]
 - [[Natural Language Autoencoders]]

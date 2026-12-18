@@ -39,4 +39,4 @@ $$ z_{lens} = W_Unorm(\underbrace{[\frac{1}{k}\sum_{s=1}^k \frac{1}{m}\sum_{t=1}
 - [[Oracle Lens]] (O-Lens) - you specify at runtime, *K* for number of phrases and *N* for number of tokens in each phrase and they get generated from your residual stream. You also get weight of each vector and a total reconstruction score
 - [[Natural Language Autoencoders]] - takes in residual stream, decodes it into natural language description, then again encodes it into residual stream, trained to minimize reconstruction error. Unlike O-Lens, gives us a complete description of the content instead of a list of directions for words/phrases detected in residual stream
 - [[Activation Oracles]] - takes in residual stream + natural language question about it, outputs a natural language response
-- [[J++ Lens]]
+- [[J++ Lens]] - improving J Lens by filtering which Jacobians we use, using Layer-wise Relevance Propagation to change backward pass, and removing non semantic tokens from calculated logits (space, punctuation etc) to focus on what matters

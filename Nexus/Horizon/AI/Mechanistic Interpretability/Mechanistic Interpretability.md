@@ -27,6 +27,7 @@ Anthropic discusses it [here](https://www.anthropic.com/research/interpretabilit
 - [[J-Lens]]
     - [[Template Lens]]
     - [[Oracle Lens]]
+    - [[J++ Lens]]
     - [[R-Lens]]
 - [[Activation Oracles]]
 - [[Natural Language Autoencoders]]
