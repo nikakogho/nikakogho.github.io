@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "An Asymmetry in Linear Steering: Negative Interventions Increase Context Fidelity in Gemma-2-2B-IT"
+title: Steering vector for deception without lying gave mixed results in Gemma-2-2B-IT
 date: 2025-12-29 21:30:00 +0400
 categories:
   - AI
