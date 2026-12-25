@@ -4,17 +4,18 @@ import {Link} from 'react-router-dom'
 import {FiArrowLeft,FiArrowRight,FiArrowUp,FiArrowDown,FiPause,FiPlay} from 'react-icons/fi'
 import {useMediaQuery} from 'usehooks-ts'
 
-export type Frame={label:string,to:string,image:string,shortLabel?:string}
+export type Frame={label:string,to:string,image:string,shortLabel?:string,visible?:boolean}
 const wrap=(n:number,length:number)=>((n%length)+length)%length
 
 type ReelProps={
  frames:Frame[]
  vertical?:boolean
+ ready?:boolean
  fitted?:boolean
  selection?:[number,Dispatch<SetStateAction<number>>]
 }
 
-export default function Reel({frames,vertical=false,fitted=false,selection}:ReelProps){
+export default function Reel({frames,ready=true,vertical=false,fitted=false,selection}:ReelProps){
  const localSelection=useState(2)
  const [current,setCurrent]=selection??localSelection
  const reduced=useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -86,7 +87,7 @@ export default function Reel({frames,vertical=false,fitted=false,selection}:Reel
   drag.current=null
  }
 
- return <div className="reel" role="region" aria-label="Interests"
+ return <div className="reel" data-ready={ready} inert={!ready} role="region" aria-label="Interests"
   onKeyDown={e=>{
    const directions=vertical?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight']
    if(e.altKey||e.ctrlKey||!directions.includes(e.key))return
@@ -124,10 +125,10 @@ export default function Reel({frames,vertical=false,fitted=false,selection}:Reel
     onPointerUp={e=>release(vertical?e.clientY:e.clientX)}
     onPointerCancel={()=>release()}
     onPointerLeave={()=>{if(!drag.current?.moved)release()}}>
-   {frames.map(({image,to,label,shortLabel},i)=>{
+   {frames.map(({image,to,label,shortLabel,visible},i)=>{
     const mid=Math.floor(count/2)
     const step=wrap(i-current+mid,count)-mid
-    const picture=<><img draggable={false} src={fitted?image:'/'+image} alt="" onLoad={fitted?e=>{
+    const picture=<><img draggable={false} src={visible===false?undefined:fitted?image:'/'+image} fetchPriority={step===0?'high':'low'} alt="" onLoad={fitted?e=>{
      const {naturalWidth,naturalHeight}=e.currentTarget
      const ratio=naturalWidth/naturalHeight
      setRatios(previous=>previous[image]===ratio?previous:{...previous,[image]:ratio})

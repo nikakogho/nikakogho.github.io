@@ -1,6 +1,6 @@
 import {cut,variant} from '../studies/variant'
 import {lazy,Suspense,useState} from 'react'
-import Mural from './Mural'
+import StudyHome from '../studies/StudyHome'
 import Interests from './Interests'
 import {Link} from 'react-router-dom'
 import {useDesktop} from '../utils/useDesktop'
@@ -41,11 +41,11 @@ const reflections:Partial<Record<number,string>>={
  11:'(Literally me)',
  12:'Samsara Simulation'
 }
-const StudyHome=lazy(()=>import('../studies/StudyHome'))
+const Mural=lazy(()=>import('./Mural'))
 export default function HomePage(){
  const desktop=useDesktop()
- if(cut===3||(desktop&&variant&&variant!==10))return <Suspense><StudyHome/></Suspense>
- return <MuralHome/>
+ if(cut===3||(desktop&&variant&&variant!==10))return <StudyHome/>
+ return <Suspense><MuralHome/></Suspense>
 }
 
 function MuralHome(){

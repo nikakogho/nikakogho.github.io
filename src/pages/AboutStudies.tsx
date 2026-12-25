@@ -656,10 +656,9 @@ function AboutChapter({chapter,section}:{chapter:TocItem,section:string}){
    </section>}
    {sub&&<>
     <InterestsSection topic={id} onOpenLightbox={setLightbox}/>
-    <div className="chapter-links">
-     <button type="button" onClick={openInterests}>Interests</button>
-     {next&&<Link to={chapterUrl(next.id)}>{next.label} <FiArrowRight/></Link>}
-    </div>
+    {next&&<div className="chapter-links">
+     <Link to={next.to}>{next.label} <FiArrowRight/></Link>
+    </div>}
    </>}
    {id==='work'&&<WorkRailSection compact/>}
    {id==='teaching'&&<TeachingRailSection compact/>}

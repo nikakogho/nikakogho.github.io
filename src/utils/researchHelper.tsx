@@ -25,8 +25,6 @@ export interface ResearchPost {
 const EXTERNAL_RESEARCH_ABSTRACTS: Record<string, string> = {
     'understanding-and-stress-testing-alignment-sft':
         'Investigating and stress-testing alignment finetuning (building on Teaching Claude Why): synthetic training data, SFT experiments, behavioral audits, and chat vs. agentic generalization.',
-    'motivated-reasoning-can-transfer-through-supervised-distillation':
-        'Testing whether motivated reasoning behaviors can transfer across models through supervised distillation.',
 };
 
 function extractExternalOnlyUrl(content: string, frontmatterUrl?: string): string | undefined {

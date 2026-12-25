@@ -5,7 +5,8 @@ import {useCallback,useRef,useState,useEffect,useLayoutEffect,type CSSProperties
 import {Link} from 'react-router-dom'
 import {useMediaQuery} from 'usehooks-ts'
 import {FiArrowRight,FiArrowUpRight,FiBook,FiCompass,FiFeather,FiFolder,FiMail,FiMoon,FiStar,FiSun,FiTool,FiZap,FiGlobe,FiMap,FiBox} from 'react-icons/fi'
-import {filmTopics,useProjectPhotos} from './circleData'
+import {filmTopics} from './circleData'
+import {useFilm} from './useFilm'
 import {useOpeningClip} from './useOpeningClip'
 import {podcastTitle} from '../data/chapters'
 import {cvUrl,profileLinks} from '../data/profileLinks'
@@ -153,8 +154,8 @@ function startSmoke(node:SVGFEDisplacementMapElement|null){
 function CompactHome(){
  const [active,setActive]=useState(0)
  const [gallery,setGallery]=useState<LightboxState|null>(null)
- const photos=useProjectPhotos()
- const item=filmTopics[active]
+ const {frames,ready}=useFilm(active)
+ const item=frames[active]
  const reduced=useMediaQuery('(prefers-reduced-motion: reduce)')
  const video=useOpeningClip(active===0,false,reduced)
  const swipe=useRef<{x:number,y:number}|null>(null)
@@ -185,18 +186,18 @@ function CompactHome(){
    const dx=e.changedTouches[0].clientX-start.x
    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.y)*1.4)step(dx>0?-1:1)
   }}>
-   <div className="pocket-art" data-topic={item.id} aria-hidden="true" style={{backgroundImage:'url("'+(photos[item.id]??item.image)+'")'}} ref={video}/>
+   <div className="pocket-art" data-topic={item.id} aria-hidden="true" style={{backgroundImage:'url("'+item.image+'")'}} ref={video}/>
    <section>{title}{role}{currentWork}<References compact/></section>
    <button className="pocket-interests" onClick={openInterests}>My Interests <FiChevronDown/></button>
    <section aria-live="polite"><FrameDetails item={item} open={setGallery}/></section>
-   <div ref={controls} className="pocket-strip">{[-2,-1,0,1,2].map(offset=>{
+   <div ref={controls} className="pocket-strip" data-ready={ready} inert={!ready}>{[-2,-1,0,1,2].map(offset=>{
     const index=wrap(active+offset)
-    const frame=filmTopics[index]
+    const frame=frames[index]
     return <button key={offset} aria-current={offset===0?'step':undefined} aria-label={frame.label} onClick={()=>select(index)}>
-     <img alt="" src={photos[frame.id]??frame.image}/>
+     <img alt="" src={frame.visible?frame.image:undefined} fetchPriority={offset===0?'high':'low'}/>
     </button>
    })}</div>
-   <div className="pocket-controls">
+   <div className="pocket-controls" data-ready={ready} inert={!ready}>
     <button aria-label="Previous" onClick={()=>step(-1)}><FiArrowLeft/></button>
     <button aria-label="Next" onClick={()=>step(1)}><FiArrowRight/></button>
    </div>
@@ -208,10 +209,10 @@ function CompactHome(){
 
 function CutHome(){
  const impact=useRef<{x:number,y:number}|undefined>(undefined)
- const photos=useProjectPhotos(cut===3)
- const newFrames=cut===3?filmTopics.map(item=>({...item,image:photos[item.id]??item.image})):legacyFrames
  const selection=useState(cut===3?0:cut===2?4:2)
  const [active,setActive]=selection
+ const {frames:staged,ready:filmReady}=useFilm(active,cut===3)
+ const newFrames=cut===3?staged:legacyFrames
  const [details,setDetails]=useState({index:active,exiting:false,breaking:false})
  const startBreak=useCallback(()=>setDetails(old=>old.breaking?old:{...old,breaking:true}),[])
  const dissolve=useCallback(()=>setDetails(old=>old.exiting?old:{...old,exiting:true}),[])
@@ -247,7 +248,7 @@ function CutHome(){
   }
  },[active,details,gallery,reading,referencing,reduced,setActive])
  const step=(by:number)=>setActive(i=>(i+by+newFrames.length)%newFrames.length)
- const film=<Reel frames={newFrames} vertical={cut===2} fitted={cut===3} selection={selection}/>
+ const film=<Reel frames={newFrames} vertical={cut===2} fitted={cut===3} ready={filmReady} selection={selection}/>
  const intro=<section className="statement">
   {cut===3?<h1 className="v-role">{roleText}</h1>:<>{title}{role}</>}
   {cut===4&&currentWork}
@@ -264,7 +265,7 @@ function CutHome(){
  }}>
   {cut===3&&<>
    <div className="backdrop" aria-hidden="true">
-    {newFrames.map(({image},i)=><img src={image} key={image} alt="" data-lit={i===active}/>)}
+    {staged.map(({image,visible,id},i)=><img src={visible?image:undefined} fetchPriority={i===active?'high':'low'} key={id} alt="" data-lit={i===active}/>)}
     <div ref={clip}/>
     <Glass active={active} impact={impact} onStart={startBreak} onRelease={dissolve} onSettled={reveal}/>
    </div>

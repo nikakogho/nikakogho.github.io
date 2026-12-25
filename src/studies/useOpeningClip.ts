@@ -9,6 +9,7 @@ export function useOpeningClip(active:boolean,transitioning:boolean,reduced:bool
   const video=player.current??document.createElement('video')
   if(!player.current){
    player.current=video
+   video.preload='none'
    video.muted=true
    video.playsInline=true
    video.poster='/man-and-machine.webp'

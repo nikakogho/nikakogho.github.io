@@ -8,7 +8,6 @@ const choice=Number(query.get('cut')??3)
 export const cut=variant===3&&Number.isInteger(choice)&&choice>=1&&choice<=5?choice:0
 const option=Number(query.get('index'))
 export const indexDesign=option===2||option===3?option:1
-export const stylesReady=variant?import('./variants.css').then(async()=>{if(cut)await import('./cuts.css');if(cut===3)await import('./indexes.css')}):undefined
 if(cut)document.documentElement.dataset.cut=String(cut)
 if(variant)document.documentElement.dataset.variant=String(variant)
 if(import.meta.env.DEV){

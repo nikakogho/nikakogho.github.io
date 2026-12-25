@@ -3,6 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      if (!location.hash || location.hash === '#/') {
+        const poster = document.createElement('link')
+        poster.rel = 'preload'
+        poster.as = 'image'
+        poster.href = '/man-and-machine.webp'
+        poster.fetchPriority = 'high'
+        document.head.append(poster)
+      }
+    </script>
     <title>Nika Koghuashvili</title>
     <meta
       name="description"
