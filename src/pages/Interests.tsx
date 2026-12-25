@@ -1,7 +1,7 @@
-import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
+import {paths,subjects,battleArt,urbexArt,nonsenseMain,alignment,video,culture} from '../data/interestLinks'
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {Link} from 'react-router-dom'
 import {FiArrowUpRight,FiArrowRight,FiChevronDown,FiPlay} from 'react-icons/fi'
-import {TbAtom2,TbBrain,TbFlask,TbMathFunction,TbLeaf,TbSettings,TbCpu,TbDna,TbHexagons,TbCircuitCell,TbRobot,TbRocket,TbWorld} from 'react-icons/tb'
 import {readingList} from '../data/readingList'
 import {bookCovers} from '../data/bookCovers'
 import {cosplayEntries} from '../data/cosplays'
@@ -45,28 +45,11 @@ function pickSciFiCovers():CollageShot[]{
  return [...upper,...lower]
 }
 
-type Card={title:string,by:string,url:string,image:string}
-const video='https://www.youtube.com/watch?v=UWJwksQClcM'
-const treesVideo='https://www.youtube.com/watch?v=EU_obsIUCwc'
-const channel='https://www.youtube.com/@Playground_Of_Tomorrow/'
-const cloudCover='https://drive.google.com/thumbnail?id=1az1BzbF2v3JRJIDW7bCgHGEONEuzxOJN&sz=w2000'
-const better={title:'Better Futures',by:'Forethought',url:'https://www.forethought.org/research/introducing-better-futures',image:'/ink-study.webp'}
-const culture={title:'The Culture',by:'Iain M. Banks',url:'https://www.hachettebookgroup.com/series/culture/',image:'/covers/culture-series-consider-phleba.jpeg'}
-const alignment={title:'AI alignment',by:'Nexus',url:'/nexus/notes/horizon/ai/ai-alignment/ai-alignment',image:'/lattice.webp'}
 const books='/about?part=5'
 const sequences='https://www.lesswrong.com/rationality'
 
 type CollageArt={src:string,alt:string}
 type CollageShot=CollageArt&{left:number,top:number,angle:number,z:number}
-const battleArt:CollageArt[]=Array.from({length:6},(_,i)=>({
- src:'/wh40k/wh40k-'+String(i+1).padStart(2,'0')+'.jpg',
- alt:'Warhammer 40K photograph '+(i+1)
-}))
-const urbexArt:CollageArt[]=Array.from({length:17},(_,i)=>({
- src:'/urbex/urbex-'+String(i+1).padStart(2,'0')+'.jpg',
- alt:'Urban exploration photograph '+(i+1)
-}))
-
 function shuffle<T>(items:readonly T[]):T[]{
  const copy=[...items]
  for(let i=copy.length-1;i>0;i--){
@@ -99,11 +82,6 @@ function pickCollage(pool:readonly CollageArt[],large=false):CollageShot[]{
  })
 }
 
-const nonsenseMain:Card[]=[
- {title:'Playground of Tomorrow',by:'YouTube',url:channel,image:'/aperture.webp'},
- {title:'Projects',by:'Builds & experiments',url:'/projects',image:cloudCover}
-]
-
 const cosplayArmCoords:Record<string,[number,number,string]>={
  hidan:[81,58,'#ffb7a3'],
  scorpion:[83,74,'#ffd166'],
@@ -119,44 +97,13 @@ function pickCosplayThumbs():Record<string,string>{
  return out
 }
 
-const paths:Record<string,Card[]>={
- trans:[
-  {title:'Story of My (Failed) Magnet Implants',by:'YouTube',url:video,image:'/hand.webp'},
-  {title:'Using focus to grow trees',by:'YouTube',url:treesVideo,image:'https://i.ytimg.com/vi/EU_obsIUCwc/mqdefault.jpg'}
- ],
- worlds:[culture,
- {title:'Fun Theory',by:'Eliezer Yudkowsky',url:'https://www.lesswrong.com/posts/K4aGvLnHvYgX9pZHS/the-fun-theory-sequence',image:'/covers/fun-theory.png'},
- {title:'Deep Utopia',by:'Nick Bostrom',url:'https://nickbostrom.com/deep-utopia/',image:'/covers/deep-utopia.jpeg'},better],
- means:[alignment,better]
-}
-
 // Colors match graphHelper.tsx / nexus-graph.json; coords are [x%, y%] around each hub.
 const hubCoords:Record<string,[number,number]>={
  Core:[68,24],
  Horizon:[69,72]
 }
-const subjects={
- Core:[
-  ['Maths',TbMathFunction,'maths/maths','#f4f4f4',53,10],
-  ['Physics',TbAtom2,'physics/physics','#ff1717',70,8],
-  ['Chemistry',TbFlask,'chemistry/chemistry','#56d9d4',87,12],
-  ['Biology',TbLeaf,'biology/biology','#20f318',89,28],
-  ['Neuroscience',TbBrain,'neuroscience/neuroscience','#dc4eaa',74,40],
-  ['Engineering',TbSettings,'engineering/engineering','#9aa3ad',54,37]
- ],
- Horizon:[
-  ['AI',TbCpu,'ai/ai','#2b4bff',51,57],
-  ['Bioengineering',TbDna,'bioengineering/bioengineering','#6c9c33',68,54],
-  ['Nanotechnology',TbHexagons,'nanotech/nanotechnology','#ffd60a',87,56],
-  ['Neurotech',TbCircuitCell,'neurotech/neurotech','#ad48d8',89,72],
-  ['Space Tech',TbRocket,'space-tech/space-tech','#e95858',87,88],
-  ['Environmental Engineering',TbWorld,'future/environmental-engineering/environmental-engineering','#7ea89a',65,90],
-  ['Robotics',TbRobot,'robots/robotics','#f58a0b',52,75]
- ]
-} as const
-
 // Overlapping lobes around a dark core. Only the mist is distorted, never the text.
-function Cloud({seed,compact=false}:{seed:number,compact?:boolean}){
+export function Cloud({seed,compact=false}:{seed:number,compact?:boolean}){
  const noise=(i:number)=>Math.sin(seed*43+i*19.43)*.5+.5
  const count=compact?19:27
  const lobes=Array.from({length:count},(_,i)=>{
@@ -175,9 +122,10 @@ function Cloud({seed,compact=false}:{seed:number,compact?:boolean}){
 
 type SubLine={main:string,fibre:string,color:string,index:number}
 
-function Branches({origin,topic,cosplayThumbs}:{origin:HTMLElement,topic:string,cosplayThumbs?:Record<string,string>}){
+export function Branches({origin,topic,cosplayThumbs,inline=false,children}:{inline?:boolean,origin:HTMLElement,topic:string,cosplayThumbs?:Record<string,string>,children?:ReactNode}){
  const root=useRef<HTMLDivElement>(null)
  const [lines,setLines]=useState<string[][]>([])
+ const [lead,setLead]=useState('')
  const [subLines,setSubLines]=useState<SubLine[]>([])
  const [seed]=useState(()=>Math.floor(Math.random()*500))
  useLayoutEffect(()=>{
@@ -185,27 +133,51 @@ function Branches({origin,topic,cosplayThumbs}:{origin:HTMLElement,topic:string,
   function measure(){
    const rect=box.getBoundingClientRect()
    const bounds=origin.getClientRects()
-   const start=bounds[bounds.length-1]
-   const x=start.right-rect.left,y=start.bottom-rect.top-1
-   const neighbours=Array.from(origin.closest('ul')!.querySelectorAll('.thread'))
+   const start=inline?Array.from(bounds).reduce((a,b)=>a.right>b.right?a:b):bounds[bounds.length-1]
+   const x=start.right-rect.left,y=start.bottom-rect.top-(inline?0:1)
+   const margin=inline?origin.parentElement!.getBoundingClientRect().right-rect.left+12:0
+   if(inline)setLead('M'+(x-3)+' '+y+' H'+margin)
+   const neighbours=Array.from(origin.closest('ul')?.querySelectorAll('.thread')??[])
    const selector=topic==='wiki'?'.wiki-hub':topic==='nonsense'?'.nonsense-main-node':'.portal'
    const ends=Array.from(box.querySelectorAll(selector))
+   // Route the two farther covers through the open space between rows.
+   const lane=topic==='books'?box.querySelector('.destinations')?.getBoundingClientRect():null
    setLines(ends.map((card,i)=>{
     const b=card.getBoundingClientRect()
     const end=b.left-rect.left+(topic==='wiki'||topic==='nonsense'?14:24)
     const cy=b.top-rect.top+b.height/2
+    if(lane){
+     const center=lane.top-rect.top+lane.height/2
+     const side=i<2?-1:1
+     const left=b.left-rect.left
+     return [0,-1,1].map(f=>{
+      const start='M'+margin+' '+y
+      if(i%2===0){
+       const bend=margin+(left-margin)*(side<0 ? .38 : .07)+f*5
+       return start+' C'+bend+' '+(y+(side<0?-42:82))+' '+(bend+f*5)+' '+(cy+f*10)+' '+end+' '+cy
+      }
+      const track=center+side*lane.height*.045+f*4
+      const turn=left-lane.width*.13
+      const entry=margin+lane.width*(side<0 ? .20 : .17)
+      return start+' C'+(margin+(side<0?48:32))+' '+(y+(side<0?2:24))+' '+(entry-(side<0?16:26))+' '+track+' '+entry+' '+track+
+       ' C'+(entry+55)+' '+(track+side*12)+' '+(turn-45)+' '+(track-side*8)+' '+turn+' '+track+
+       ' C'+(turn+34)+' '+track+' '+(left-38)+' '+(cy+f*10)+' '+end+' '+cy
+     })
+    }
     const edges=neighbours.flatMap(a=>Array.from(a.getClientRects()))
      .filter(r=>r.bottom-rect.top>=Math.min(y,cy)-28&&r.top-rect.top<=Math.max(y,cy)+28)
     const edge=Math.max(...edges.map(r=>r.right-rect.left))
-    const trunk=Math.min(end-42,Math.max(x+14,edge+12))
+    const trunk=inline?margin:Math.min(end-42,Math.max(x+14,edge+12))
     const gap=end-trunk,dy=cy-y
     const wave=Math.sin(seed+i*3)*9+(dy>0?18:-18)
     // A bundle of fine fibres diverges and rejoins the luminous spine.
+    const stem=(f:number)=>inline?'M'+trunk+' '+y:
+     'M'+(x-6)+' '+y+
+     ' C'+(x+12)+' '+(y+5+f*3)+' '+(trunk-23)+' '+(y-6-f*3)+' '+trunk+' '+y
     return [0,-1,1].map(f=>{
      const midX=trunk+gap*.46+f*8,midY=y+dy*.51+wave
      const pull=Math.min(56,gap*.44)+f*7
-     return 'M'+(x-6)+' '+y+
-      ' C'+(x+12)+' '+(y+5+f*3)+' '+(trunk-23)+' '+(y-6-f*3)+' '+trunk+' '+y+
+     return stem(f)+
       ' C'+(trunk+pull)+' '+(y+10+f*10)+' '+(midX-pull*.75)+' '+(midY-dy*.23)+' '+midX+' '+midY+
       ' S'+(end-pull)+' '+(cy-wave*1.3+f*18)+' '+end+' '+cy
     })
@@ -257,8 +229,12 @@ function Branches({origin,topic,cosplayThumbs}:{origin:HTMLElement,topic:string,
   observer.observe(box);observer.observe(origin.parentElement!)
   box.querySelectorAll('.portal,.wiki-hub,.wiki-leaf,.nonsense-main-node,.cosplay-leaf').forEach(card=>observer.observe(card))
   measure()
-  return ()=>observer.disconnect()
- },[origin,seed,topic])
+  if(inline)window.addEventListener('scroll',measure,true)
+  return ()=>{
+   observer.disconnect()
+   window.removeEventListener('scroll',measure,true)
+  }
+ },[origin,seed,topic,inline])
  return <div className={'branches '+topic} ref={root}>
   <svg className="filaments" aria-hidden="true">
    <defs><filter id="cloud-fringe" x="-30%" width="160%" y="-60%" height="220%">
@@ -266,6 +242,7 @@ function Branches({origin,topic,cosplayThumbs}:{origin:HTMLElement,topic:string,
     <feDisplacementMap in="SourceGraphic" in2="noise" scale="48" xChannelSelector="R" yChannelSelector="G"/>
     <feGaussianBlur stdDeviation="5"/>
    </filter></defs>
+   {lead&&<path className="lead" d={lead} pathLength="1"/>}
    {lines.map(([line,left,right],i)=><g className="main-tendril" key={'m'+i}>
     <path className="aura" d={line} pathLength="1"/>
     <path d={line} pathLength="1"/>
@@ -280,6 +257,7 @@ function Branches({origin,topic,cosplayThumbs}:{origin:HTMLElement,topic:string,
    </g>)}
   </svg>
   <div className="destinations">
+   {children}
    {topic==='wiki'&&<div className="wiki-tree">
     {Object.entries(subjects).map(([section,links],gi)=>{
      const [hx,hy]=hubCoords[section]
@@ -429,7 +407,7 @@ function TouchDrawer({topic}:{topic:string}){
  return null
 }
 
-export default function Interests(){
+export default function Interests({desktop}:{desktop:boolean}){
  const [active,setActive]=useState<{topic:string,origin:HTMLElement}|null>(null)
  const [touchTopic,setTouchTopic]=useState<string|null>(null)
  const [touchMode,setTouchMode]=useState(()=>
@@ -442,8 +420,12 @@ export default function Interests(){
  const timer=useRef<number|undefined>(undefined)
  const pending=useRef<number|undefined>(undefined)
  const lastPointer=useRef<string>('mouse')
- const clear=()=>{window.clearTimeout(timer.current);window.clearTimeout(pending.current)}
- const close=()=>{clear();setActive(null)}
+ // Only preview on deliberate movement. Expanding the list can put a link
+ // under a stationary pointer without the visitor choosing that topic.
+ const hovered=useRef<HTMLElement|null>(null)
+ const leaveThread=()=>{hovered.current=null;window.clearTimeout(pending.current)}
+ const clear=useCallback(()=>{window.clearTimeout(timer.current);window.clearTimeout(pending.current)},[])
+ const close=useCallback(()=>{clear();setActive(null)},[clear])
 
  useEffect(()=>{
   const mq=window.matchMedia('(hover: none), (max-width: 760px)')
@@ -459,7 +441,7 @@ export default function Interests(){
   document.addEventListener('keydown',escape)
   document.addEventListener('pointerdown',outside)
   return ()=>{clear();document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside)}
- },[])
+ },[clear,close])
  const topic=active?.topic
  // Allow diagonal travel across neighbouring links. Only switch branches
  // after the pointer settles on a different phrase.
@@ -477,7 +459,7 @@ export default function Interests(){
   }
   document.addEventListener('pointermove',move)
   return ()=>document.removeEventListener('pointermove',move)
- },[active,touchMode])
+ },[active,touchMode,clear,close])
 
  function interest(id:string|null,url:string,label:ReactNode){
   const show=(e:{currentTarget:HTMLElement},refresh=false)=>{
@@ -497,15 +479,16 @@ export default function Interests(){
    className:'thread'+(id&&isOpen?' lit':''),
    'aria-expanded':(touchMode&&id)?isOpen:undefined,
    onPointerDown:(e:React.PointerEvent)=>{lastPointer.current=e.pointerType},
-   onMouseEnter:(e:{currentTarget:HTMLElement})=>{
-    if(touchMode||lastPointer.current==='touch')return
+   onMouseMove:(e:{currentTarget:HTMLElement})=>{
+    if(touchMode||lastPointer.current==='touch'||hovered.current===e.currentTarget)return
+    hovered.current=e.currentTarget
     const origin=e.currentTarget
     clear()
     if(!id){if(active)pending.current=window.setTimeout(close,155);return}
     if(active&&active.topic!==id)pending.current=window.setTimeout(()=>show({currentTarget:origin},true),155)
     else show(e,true)
    },
-   onMouseLeave:()=>window.clearTimeout(pending.current),
+   onMouseLeave:leaveThread,
    onFocus:(e:{currentTarget:HTMLElement})=>{if(!touchMode)show(e)},
    onClick:(e:React.MouseEvent<HTMLElement>)=>{
     if(id&&(touchMode||lastPointer.current==='touch')){
@@ -532,14 +515,15 @@ export default function Interests(){
    className:'thread'+(isOpen?' lit':''),
    'aria-expanded':touchMode?isOpen:undefined,
    onPointerDown:(e:React.PointerEvent)=>{lastPointer.current=e.pointerType},
-   onMouseEnter:(e:{currentTarget:HTMLElement})=>{
-    if(touchMode||lastPointer.current==='touch')return
+   onMouseMove:(e:{currentTarget:HTMLElement})=>{
+    if(touchMode||lastPointer.current==='touch'||hovered.current===e.currentTarget)return
+    hovered.current=e.currentTarget
     const origin=e.currentTarget
     clear()
     if(active&&active.topic!=='sci')pending.current=window.setTimeout(()=>openSci(origin,true),155)
     else openSci(origin,true)
    },
-   onMouseLeave:()=>window.clearTimeout(pending.current),
+   onMouseLeave:leaveThread,
    onFocus:(e:{currentTarget:HTMLElement})=>{if(!touchMode)openSci(e.currentTarget,false)},
    onClick:(e:React.MouseEvent<HTMLElement>)=>{
     if(touchMode||lastPointer.current==='touch'){
@@ -570,11 +554,11 @@ export default function Interests(){
   <p className="interests-heading">Some of my interests are{touchMode&&<span className="interests-cue"> (tap to explore)</span>}</p>
   <ul>
    <li>
-    {interest('trans',video,'Transhumanism')}
+    {interest('trans',desktop?'/about?section=transhumanism':video,'Transhumanism')}
     {touchMode&&touchTopic==='trans'&&<TouchDrawer topic="trans"/>}
    </li>
    <li>
-    {interest('worlds',culture.url,'Post-scarcity utopias')} and {interest('means',alignment.url,'how to make them more likely')}
+    {interest('worlds',desktop?'/about?section=utopias':culture.url,'Post-scarcity utopias')} and {interest('means',alignment.url,'how to make them more likely')}
     {touchMode&&(touchTopic==='worlds'||touchTopic==='means')&&<TouchDrawer topic={touchTopic}/>}
    </li>
    <li>
@@ -586,24 +570,24 @@ export default function Interests(){
     {touchMode&&touchTopic==='battle'&&<TouchDrawer topic="battle"/>}
    </li>
    <li>
-    {interest('wiki','/nexus','Building a personal wiki / second brain')}
+    {interest('wiki',desktop?'/about?section=wiki':'/nexus','Building a personal wiki / second brain')}
     {touchMode&&touchTopic==='wiki'&&<TouchDrawer topic="wiki"/>}
    </li>
    <li>
     {sciFiLink()}
     {touchMode&&touchTopic==='sci'&&<TouchDrawer topic="sci"/>}
    </li>
-   <li>{interest(null,'/about?section=reading','Reading blogs & essays')}</li>
-   <li>{interest(null,sequences,'Rationality stuff')}</li>
+    <li>{interest(null,'/about?section=reading','Reading blogs & essays')}</li>
+    <li>{interest(null,sequences,'Rationality stuff')}</li>
    <li>
-    {interest('nonsense','/projects','Nonsense projects')}
+    {interest('nonsense',desktop?'/about?section=nonsense':'/projects','Nonsense projects')}
     {touchMode&&touchTopic==='nonsense'&&<TouchDrawer topic="nonsense"/>}
    </li>
    <li>
     {interest('urbex','/about?section=urbex','Urbex')}
     {touchMode&&touchTopic==='urbex'&&<TouchDrawer topic="urbex"/>}
    </li>
-   <li>{interest(null,'/about?section=interests','More')}</li>
+   <li>{interest(null,'/about?section=interests','More')}{desktop&&<FiArrowRight aria-hidden="true"/>}</li>
   </ul>
   {!touchMode&&active&&<div className={'vision '+topic} onMouseEnter={clear}>
    {topic==='dream'?

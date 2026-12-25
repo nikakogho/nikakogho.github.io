@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {getImageUrl} from '../utils/imageHelper'
 import MarkdownRenderer from './MarkdownRenderer';
@@ -32,6 +32,8 @@ interface PostCollectionPageProps<T extends FilterablePost> {
   title: string;
   posts: readonly T[];
   emptyLabel: string;
+  intro?: ReactNode;
+  afterFeed?: ReactNode;
 }
 
 const PostCollectionPage = <T extends FilterablePost>({
@@ -39,6 +41,8 @@ const PostCollectionPage = <T extends FilterablePost>({
   title,
   posts,
   emptyLabel,
+  intro,
+  afterFeed,
 }: PostCollectionPageProps<T>) => {
   const [more,setMore] = useState(false);
   const [filters, setFilters] = useState<PostFilters>(DEFAULT_POST_FILTERS);
@@ -79,11 +83,11 @@ const PostCollectionPage = <T extends FilterablePost>({
           
           <h1>{kind === "blog" ? "Blog" : title}</h1>
         </div>
-        <p className="content-list-count" aria-live="polite">
+        {!intro&&<p className="content-list-count" aria-live="polite">
           {filteredPosts.length} {itemLabel}{filteredPosts.length === 1 ? '' : 's'}
-        </p>
+        </p>}
       </div>
-
+      {intro}
       <div className="archive">
       {kind==='blog'&&<nav className="subjects" aria-label="Filter by topic">
         <button aria-pressed={!filters.tag} onClick={()=>updateFilter('tag','')}>All posts</button>
@@ -194,7 +198,7 @@ const PostCollectionPage = <T extends FilterablePost>({
           const url='/'+kind+'/'+slug
           if(kind==='projects')return <li className="project-preview" key={slug}>
            <Link className="headline" to={url}>
-            {cardImage&&<img src={getImageUrl(cardImage,kind)} alt="" loading="lazy"/>}
+            {cardImage&&<img src={getImageUrl(cardImage,kind)} alt="" loading="lazy" onLoad={event=>event.currentTarget.classList.add("loaded")}/>}
             <div><h2>{title} <span aria-hidden="true">→</span></h2>
              {date&&<time>{dateLabel(date)}</time>}
              {preview&&<p>{preview}</p>}
@@ -215,7 +219,7 @@ const PostCollectionPage = <T extends FilterablePost>({
           return <li key={slug}>
            <Link className="headline" to={url}>
             {kind==='blog'&&<span className="minutes"><FiClock/>{duration(content)} min</span>}
-            <h2>{title}</h2>
+            <h2>{title}{kind==='research'&&<span className="internal-arrow" aria-hidden="true"> →</span>}</h2>
             {date&&<time dateTime={date.slice(0,10)}>{dateLabel(date)}</time>}
            </Link>
            {kind==='research'?<div className="abstract"><MarkdownRenderer markdown={content} allVaultNotes={EMPTY_VAULT_NOTES} vaultId={kind}/></div>
@@ -224,6 +228,7 @@ const PostCollectionPage = <T extends FilterablePost>({
           </li>
         })}
         </ul>
+        {afterFeed}
         {kind==='research'&&<ResearchNotes/>}
         </>
       )}

@@ -15,18 +15,21 @@ function clip(points:Point[],side:(p:Point)=>number){
  return result
 }
 
-export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,compact=false){
+export const glassTiming={spreadMs:300,releaseRate:.19}
+
+export function fracture(w:number,h:number,pixels:Uint8ClampedArray|null,hit?:Point,compact=false,depth=compact?1:3){
  const count=1+Math.floor(Math.random()*6)
  const origins:Point[]=hit?[hit]:[]
  const minSepSq=(.17*Math.min(w,h))**2
  while(origins.length<count){
-  const p={x:(.05+.9*Math.random())*w,y:(.05+.9*Math.random())*h}
+  const margin=pixels ? .05 : 0
+  const p={x:(margin+(1-2*margin)*Math.random())*w,y:(margin+(1-2*margin)*Math.random())*h}
   if(origins.every(q=>distSq(p,q)>minSepSq))origins.push(p)
  }
  const chips:{vertices:[Point,Point,Point],x:number,y:number,radius:number,start:number,spin:number,gravity:number,drift:number,r:number,g:number,b:number}[]=[]
  const impacts=new Path2D(),cracks=new Path2D(),hairlines=new Path2D()
  const step=Math.max(w,h)/(compact?18:24)
- const depth=compact?1:3
+ const halves:{weight:number,divide:(pieces:number)=>void}[][]=[[],[]]
  const strikes:{x:number,y:number,core:number}[]=[]
  const maxX=w-1,maxY=h-1
  function sampleChannel(px:number,py:number){
@@ -53,29 +56,33 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
    // Clipping at a frame edge can introduce extra vertices.
    for(let i=1;i<points.length-1;i++){
     const a=points[0],b=points[i],d=points[i+1]
-    if(Math.abs((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x))<.1)continue
-    bisect(a,b,d,depth)
+    const area=Math.abs((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x))
+    if(area<.1)continue
+    if(pixels)bisect(a,b,d,2**depth)
+    else{
+     const side=(a.x+b.x+d.x)/3<w/2?0:1
+     // Leave triangles crossing the center intact to avoid a visible seam.
+     const inside=side?Math.min(a.x,b.x,d.x)>=w/2:Math.max(a.x,b.x,d.x)<w/2
+     halves[side].push({weight:inside?area:0,divide:pieces=>bisect(a,b,d,pieces)})
+    }
    }
   }
-  function bisect(a:Point,b:Point,d:Point,levels:number){
+  function bisect(a:Point,b:Point,d:Point,pieces:number){
+   if(pieces===1){addShard(a,b,d);return}
    // Compare squared edge lengths to avoid sqrt calls across ~16k recursive splits.
    const ab=distSq(a,b),bd=distSq(b,d),da=distSq(d,a)
    if(bd>ab&&bd>=da)[a,b,d]=[b,d,a]
    else if(da>ab)[a,b,d]=[d,a,b]
    const mid={x:(a.x+b.x)*.5,y:(a.y+b.y)*.5}
-   if(levels>1){
-    bisect(a,mid,d,levels-1)
-    bisect(mid,b,d,levels-1)
-   }else{
-    addShard(a,mid,d)
-    addShard(mid,b,d)
-   }
+   const left=Math.floor(pieces/2)
+   bisect(a,mid,d,left)
+   bisect(mid,b,d,pieces-left)
   }
   function addShard(a:Point,b:Point,d:Point){
    const x=(a.x+b.x+d.x)/3,y=(a.y+b.y+d.y)/3
    // Skip transparent regions outside uncropped mobile paintings so empty space never shatters.
    const o0=sampleChannel(x,y)
-   if(pixels[o0+3]<16)return
+   if(pixels&&pixels[o0+3]<16)return
    const dax=a.x-x,day=a.y-y,dbx=b.x-x,dby=b.y-y,ddx=d.x-x,ddy=d.y-y
    const radius=Math.sqrt(Math.max(dax*dax+day*day,dbx*dbx+dby*dby,ddx*ddx+ddy*ddy))
    // Average opaque interior samples unique to this leaf triangle (centroid + 3 vertex-insets)
@@ -83,10 +90,13 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
    const o1=sampleChannel((x+a.x)*.5,(y+a.y)*.5)
    const o2=sampleChannel((x+b.x)*.5,(y+b.y)*.5)
    const o3=sampleChannel((x+d.x)*.5,(y+d.y)*.5)
-   let sr=pixels[o0],sg=pixels[o0+1],sb=pixels[o0+2],n=1
+   let sr=0,sg=0,sb=0,n=1
+   if(pixels){
+   sr=pixels[o0];sg=pixels[o0+1];sb=pixels[o0+2]
    if(pixels[o1+3]>=16){sr+=pixels[o1];sg+=pixels[o1+1];sb+=pixels[o1+2];n++}
    if(pixels[o2+3]>=16){sr+=pixels[o2];sg+=pixels[o2+1];sb+=pixels[o2+2];n++}
    if(pixels[o3+3]>=16){sr+=pixels[o3];sg+=pixels[o3+1];sb+=pixels[o3+2];n++}
+   }
    const r=(sr/n)|0,g=(sg/n)|0,bl=(sb/n)|0
    const ox=origin.x-x,oy=origin.y-y
    const start=Math.sqrt(ox*ox+oy*oy)
@@ -140,6 +150,23 @@ export function fracture(w:number,h:number,pixels:Uint8ClampedArray,hit?:Point,c
    }
    previous=ring
   }
+ }
+ // Random strike locations can put very different numbers of triangles on
+ // each side. Preserve the right-side density and a 1:2 count by center.
+ if(!pixels){
+  const originalCount=(halves[0].length+halves[1].length)*2**depth
+  const halfCount=Math.max(halves[0].length,Math.ceil(originalCount/4))
+  halves.forEach((base,side)=>{
+   const extra=halfCount*(side+1)-base.length
+   const area=base.reduce((sum,t)=>sum+t.weight,0)
+   let cumulative=0,assigned=0
+   for(const {weight,divide} of base){
+    cumulative+=weight
+    const total=area?Math.round(extra*cumulative/area):0
+    divide(1+total-assigned)
+    assigned=total
+   }
+  })
  }
  const farthest=chips.reduce((max,chip)=>Math.max(max,chip.start),0)
  const denom=Math.max(1e-6,farthest-step*.95)

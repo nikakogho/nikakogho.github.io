@@ -1,38 +1,17 @@
-import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {playgroundVideos,podcastsList} from '../data/media'
+import ExperimentLinks from '../components/ExperimentLinks'
+import {openInterests} from '../utils/openInterests'
+import BioJourney from './BioJourney'
+import {interestGroups,desktopChapters,desktopSection,projectChapters,neuroTitle,podcastTitle,videoTitle,tocItems,type TocItem} from '../data/chapters'
+import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
-import {FiArrowRight,FiArrowUpRight,FiBookOpen,FiBriefcase,FiChevronLeft,FiChevronRight,FiCompass,FiFileText,FiHeadphones,FiList,FiMaximize2,FiPlay,FiTool,FiUser,FiUsers,FiX} from 'react-icons/fi'
+import {FiArrowRight,FiArrowUpRight,FiBookOpen,FiBriefcase,FiChevronLeft,FiChevronRight,FiCompass,FiFileText,FiHeadphones,FiMaximize2,FiPlay,FiTool,FiUsers} from 'react-icons/fi'
 import CoverGrid from './CoverGrid'
 import WikiConstellation from './WikiConstellation'
 import MediaLightbox,{type LightboxState} from '../components/MediaLightbox'
+import {fellowship} from '../data/work'
 import {cvUrl} from '../data/profileLinks'
 import {cosplayEntries,driveVideoThumbnail,driveVideoViewUrl,type CosplayEntry,type CosplayMedia} from '../data/cosplays'
-
-const playgroundVideos = [
- {
-  id:'UWJwksQClcM',
-  title:'Story of My (Failed) Magnet Implants',
-  url:'https://www.youtube.com/watch?v=UWJwksQClcM',
-  thumb:'/hand.webp'
- },
- {
-  id:'wJSxviBw5n4',
-  title:'The Reverse Turing Roundtable: Can AIs Tell Who’s Human?',
-  url:'https://www.youtube.com/watch?v=wJSxviBw5n4',
-  thumb:'https://i.ytimg.com/vi/wJSxviBw5n4/hqdefault.jpg'
- },
- {
-  id:'EU_obsIUCwc',
-  title:'Grow a forest with focus | Dreamscape Grove',
-  url:'https://www.youtube.com/watch?v=EU_obsIUCwc',
-  thumb:'https://i.ytimg.com/vi/EU_obsIUCwc/hqdefault.jpg'
- },
- {
-  id:'1cJKEKF63jg',
-  title:'Braitenberg Playground Part 1',
-  url:'https://www.youtube.com/watch?v=1cJKEKF63jg',
-  thumb:'https://i.ytimg.com/vi/1cJKEKF63jg/hqdefault.jpg'
- }
-]
 
 const urbexPhotos:CosplayMedia[] = Array.from({length:17},(_,i)=>({
  kind:'photo' as const,
@@ -46,24 +25,9 @@ const wh40kPhotos:CosplayMedia[] = Array.from({length:6},(_,i)=>({
  alt:'Warhammer 40K Blood Angels miniature '+(i+1)
 }))
 
-const podcastsList = [
- {name:'Dwarkesh Patel',url:'https://www.dwarkesh.com/'},
- {name:'80,000 Hours',url:'https://80000hours.org/podcast/'},
- {name:'Machine Learning Street Talk',url:'https://www.youtube.com/@MachineLearningStreetTalk'},
- {name:'Lex Fridman',url:'https://lexfridman.com/podcast/'},
- {name:'Joe Rogan',url:'https://www.youtube.com/@joerogan'}
-]
-
 type WorkEntry = {org:string,role:string,dates:string,present?:boolean,meta?:string,desc?:ReactNode}
 const workEntries:WorkEntry[] = [
- {
-  org:'LASR Labs',
-  role:'AI Alignment Research Fellow',
-  dates:'Jul 2026 - ',
-  present:true,
-  meta:'London, UK',
-  desc:'Investigating and stress-testing alignment finetuning (building on Teaching Claude Why): synthetic training data, SFT experiments, behavioral audits, and chat vs. agentic generalization.'
- },
+ fellowship,
  {
   org:'Microsoft',
   role:'Software Engineer',
@@ -109,24 +73,7 @@ function Ref({to,title,children}:{to:string,title?:string,children:ReactNode}){
  if(to.startsWith('http')){
   return <a href={to} target="_blank" rel="noreferrer" title={title}>{children}</a>
  }
- return <Link to={to} title={title}>{children}</Link>
-}
-
-function BioProse(){
- return <div className="about-bio">
-  <p>
-   I was into Unity game development for a few years. Fun times. Then dived into competitive programming, Codeforces grind (not fun times). Eventually I found myself doing backend software engineering, writing C# code.
-  </p>
-  <p>
-   In 2022, I tried 2 jobs together, burned out, realized I was unhappy with my job and wanted something more meaningful in life. A bit of exploration led me to consider biotech that thing. This was also when I started doing <Ref to="/nexus">Nexus</Ref>, at first just to take biology notes. Over time, it became pretty clear to me that certain themes would dominate the future: <Ref to="/nexus/notes/horizon/bioengineering/bioengineering">bioengineering</Ref> (<Ref to="/nexus/notes/horizon/bioengineering/genetic-engineering/genetic-engineering">gene editing</Ref>, <Ref to="/nexus/notes/horizon/bioengineering/synthetic-biology/synthetic-biology">synthetic biology</Ref>, <Ref to="/nexus/notes/horizon/bioengineering/tissue-engineering/3d-bioprinting">bioprinting</Ref>, <Ref to="/nexus/notes/horizon/bioengineering/reverse-aging/reverse-aging">reverse aging</Ref>, <Ref to="https://en.wikipedia.org/wiki/De-extinction">de-extinction</Ref>...), <Ref to="/nexus/notes/horizon/neurotech/neurotech">neurotech</Ref>, <Ref to="/nexus/notes/horizon/space-tech/space-tech">space stuff</Ref> (<Ref to="https://en.wikipedia.org/wiki/Asteroid_mining">space mining</Ref>, mars colony, <Ref to="https://en.wikipedia.org/wiki/Dyson_sphere#Dyson_swarm">dyson swarm</Ref>, <Ref to="/nexus/notes/horizon/space-tech/von-neumann-probe">self-replicating space probes</Ref>), <Ref to="/nexus/notes/horizon/robots/robotics">robots</Ref>, <Ref to="/nexus/notes/horizon/nanotech/nanotechnology">nanotech</Ref>, and, most of all, <Ref to="/nexus/notes/horizon/ai/ai">superintelligence</Ref>.
-  </p>
-  <p>
-   I spent <Ref to="/blog/dreamscape-grove---grow-a-forest-with-focus" title="Dreamscape Grove — neurotech project">a</Ref> <Ref to="/blog/braitenbergs-vehicles--the-illusion-of-aliveness---intro" title="Braitenberg's Vehicles — robotics simulation">bit</Ref> <Ref to="/blog/turing-test-game-between-llms" title="Turing Test Game Between LLMs — AI experiment">of</Ref> <Ref to="/nexus/notes/horizon/space-tech/satellite/making-a-cubesat/making-a-cubesat" title="Making a CubeSat — space tech notes">time</Ref> <Ref to="/nexus/notes/horizon/bioengineering/tissue-engineering/ecm-scaffold/ecm-scaffold-fabrication" title="ECM Scaffold Fabrication — bioengineering notes">in</Ref> <Ref to="/nexus/notes/horizon/nanotech/nanofabrication-tools" title="Nanofabrication Tools — nanotech notes">each</Ref>, got deep into <Ref to="https://en.wikipedia.org/wiki/Transhumanism">transhumanism</Ref>, and came across Bostrom's book <Ref to="https://en.wikipedia.org/wiki/Superintelligence:_Paths,_Dangers,_Strategies">"Superintelligence"</Ref>. It became pretty clear at this point that AI will be far more influential than everything else on this list, that there are reasons to expect it to not necessarily go well by default, and that I can ask for no time period to be born into if I wish to maximize meaning in life. This rabbit hole brought me to <Ref to="https://www.lesswrong.com/">LessWrong</Ref>, <Ref to="https://www.lesswrong.com/rationality">rationality sequences</Ref>, the worlds of <Ref to="https://www.lesswrong.com/w/rationality">rationality</Ref> and <Ref to="/nexus/notes/horizon/future/organizations/effective-altruism">Effective Altruism</Ref> etc.
-  </p>
-  <p>
-   Fast-forward to now: doing AI alignment research at <Ref to="https://www.lasrlabs.org/">LASR Labs</Ref>, working on <Ref to="https://www.arcadiaimpact.org/research/understanding-and-stress-testing-alignment-sft">understanding and stress-testing alignment SFT</Ref>, building on <Ref to="https://alignment.anthropic.com/2026/teaching-claude-why/">Teaching Claude Why</Ref>.
-  </p>
- </div>
+ return <Link to={to} data-preview={title} aria-description={title}>{children}</Link>
 }
 
 function VideoCarousel(){
@@ -152,8 +99,8 @@ function VideoCarousel(){
   <div className="video-carousel-track" ref={trackRef}>
    {playgroundVideos.map(v=>
     <a key={v.id} className="video-slide" href={v.url} target="_blank" rel="noreferrer">
-     <div className="video-thumb">
-      <img src={v.thumb} alt={v.title} loading="lazy" decoding="async"/>
+     <div className="video-thumb" style={v.poster?{backgroundImage:'url('+v.poster+')'}:undefined}>
+      <img src={v.thumb} alt={v.title} loading="lazy" decoding="async" onError={e=>{if(v.poster)e.currentTarget.hidden=true}}/>
       <span className="play-badge" aria-hidden="true"><FiPlay/></span>
      </div>
      <strong>{v.title}</strong>
@@ -266,12 +213,12 @@ function UrbexCarousel({onOpen}:{onOpen:(state:LightboxState)=>void}){
  </div>
 }
 
-function WorkRailSection(){
- return <section id="work" className="about-section" aria-labelledby="work-heading">
-  <div className="section-head-row">
+function WorkRailSection({compact=false}:{compact?:boolean}){
+ return <section id="work" className="about-section" aria-labelledby={compact?undefined:"work-heading"}>
+  {!compact&&<div className="section-head-row">
    <h2 id="work-heading"><FiBriefcase aria-hidden="true"/> Work</h2>
    <a className="cv-pill" href={cvUrl} target="_blank" rel="noreferrer"><FiFileText aria-hidden="true"/> Full CV <FiArrowUpRight aria-hidden="true"/></a>
-  </div>
+  </div>}
   <ol className="resume-rail">
    {workEntries.map(item=>
     <li key={item.org+item.dates}>
@@ -290,9 +237,9 @@ function WorkRailSection(){
  </section>
 }
 
-function TeachingRailSection(){
- return <section id="teaching" className="about-section" aria-labelledby="teaching-heading">
-  <h2 id="teaching-heading"><FiUsers aria-hidden="true"/> Teaching</h2>
+function TeachingRailSection({compact=false}:{compact?:boolean}){
+ return <section id="teaching" className="about-section" aria-labelledby={compact?undefined:"teaching-heading"}>
+  {!compact&&<h2 id="teaching-heading"><FiUsers aria-hidden="true"/> Teaching</h2>}
   <ul className="resume-rail teaching-rail">
    {teachingItems.map((item,i)=>
     <li key={i}>
@@ -304,17 +251,52 @@ function TeachingRailSection(){
  </section>
 }
 
-function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,onOpenLightbox:(state:LightboxState)=>void}){
- return <section id="interests" className="about-section" aria-labelledby="interests-heading">
-  <h2 id="interests-heading"><FiCompass aria-hidden="true"/> Interests</h2>
+function Neurotech(){
+ const grove='https://www.youtube.com/watch?v=EU_obsIUCwc'
+ const magnets='https://www.youtube.com/watch?v=UWJwksQClcM'
+ return <article className="depth-card depth-card-wide neuro-story">
+  <h1>{neuroTitle}</h1>
+  <div className="neuro-layout">
+   <div className="interest-prose">
+    <p>I got interested in cognitive enhancement that should become possible with brain-computer interfaces. To see what I could do to be a part of that, I dived into some basics of neuroscience. Some of my sources in this: "Neuroscience: Exploring The Brain", <Ref to="https://www.youtube.com/@ArtemKirsanov">Artem Kirsanov's videos</Ref>, "Brain-Computer Interfacing" by Rajesh Rao, <Ref to="https://lexfridman.com/elon-musk-and-neuralink-team/">Lex Fridman's interview with Neuralink</Ref>, etc.</p>
+    <p>I decided an easy way to get hands on would be to get an <Ref to="/nexus/notes/horizon/neurotech/brain-scanning-methods/electro-encephalography-eeg">EEG</Ref>, so I got a <Ref to="https://neurosity.co/">Neurosity Crown</Ref>. I started learning the basics and <Ref to={grove}>experimenting with neurofeedback</Ref>. Around this time, with a team of 2 other people, started <Ref to="https://www.youtube.com/@synapsecodesociety">SynapseCode</Ref> as well, teaching the basics of Python programming, neuroscience, and their bridge with Python programs to act on signals from Neurosity Crown EEG.</p>
+    <p>I started my Bachelor's thesis on machine learning on <Ref to="/nexus/notes/horizon/neurotech/nervous-system-scanning-methods/electromyography-emg">EMG</Ref> data for measuring breathing effort in assisted breathing patients, though this work is unfinished.</p>
+    <p>We hosted the <Ref to="https://lnkd.in/p/enU_zPEG">first Georgian neurotech hackathon</Ref> in April 2026.</p>
+    <p>In Summer 2026, I decided to try <Ref to="/about?section=transhumanism">sensory augmentation</Ref> and got finger magnet implants. Well, <Ref to={magnets}>that did not go as well as planned</Ref>.</p>
+    <p>I made a tracker for all the neurotech orgs at <Ref to="https://nextbci.netlify.app/">NextBCI</Ref>.</p>
+    <p className="neuro-conclusion">I remain sentimentally attached to the project of human augmentation, but</p>
+    <ol>
+     <li>Most neurotech work today is on recovery, we are years behind on a capacity to do any real augmentation</li>
+     <li>Bostrom's paper "Future of Human Evolution" and book "Superintelligence" convinced me that human augmentation is not a scalable way to keep up with AIs, so now this feels more like a beautiful thing to do for the sake of understanding and experiencing more and not something necessary</li>
+    </ol>
+   </div>
+   <aside className="neuro-media">
+    {[{url:grove,image:'/neurotech.svg',title:playgroundVideos[2].title},
+      {url:magnets,image:'/hand.webp',title:playgroundVideos[0].title}].map(({url,image,title})=>
+     <a href={url} key={url} target="_blank" rel="noreferrer">
+      <div><img alt="" src={image}/><FiPlay/></div>
+      <span>{title} <FiArrowUpRight/></span>
+     </a>)}
+   </aside>
+  </div>
+ </article>
+}
+
+function InterestsSection({topic,onJumpBooks,onOpenLightbox}:{topic?:string,onJumpBooks?:()=>void,onOpenLightbox:(state:LightboxState)=>void}){
+ const project=projectChapters.find(item=>item.id===topic)
+ const TopicHeading=topic?'h1':'h3'
+ return <section id="interests" className="about-section" aria-labelledby={topic?undefined:'interests-heading'}>
+  {!topic&&<h2 id="interests-heading"><FiCompass aria-hidden="true"/> Interests</h2>}
   <div className="interests-depth-grid">
-   <article id="transhumanism" className="depth-card depth-card-wide">
-    <h3>Transhumanism</h3>
+   {topic==='neurotech'&&<Neurotech/>}
+   {(!topic||topic==='transhumanism')&&<article id="transhumanism" className="depth-card depth-card-wide">
+    <TopicHeading>Transhumanism</TopicHeading>
     <div className="interest-prose">
      <p>
       I like the notion of transcending the limitations imposed upon us by nature. I support work of many kinds on this: reverse aging, sensory augmentation, <Ref to="https://en.wikipedia.org/wiki/Morphological_freedom">morphological freedom</Ref>, <Ref to="https://www.youtube.com/watch?v=J3FcbFqSoQY">gene editing</Ref>, etc.
      </p>
      <p>I’ve been messing around with some of those.</p>
+     {topic&&<Link className="chapter-research" to="/about?section=neurotech">{neuroTitle} <FiArrowRight/></Link>}
     </div>
     <div className="showcase-video-grid">
      <a className="showcase-video-card" href="https://www.youtube.com/watch?v=UWJwksQClcM" target="_blank" rel="noreferrer">
@@ -329,7 +311,17 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
      </a>
      <a className="showcase-video-card" href="https://www.youtube.com/watch?v=EU_obsIUCwc" target="_blank" rel="noreferrer">
       <div className="video-thumb">
-       <img src="https://i.ytimg.com/vi/EU_obsIUCwc/hqdefault.jpg" alt="Using focus to grow trees" loading="lazy" decoding="async"/>
+       <svg aria-hidden="true" className="grove-art" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+        {[0,1,2].map(row=><g key={row} fill={['#59886b','#346655','#183f3a'][row]}>
+         {Array.from({length:17},(_,i)=>{
+          const height=50+row*13+Math.sin(i*2+row)*21+Math.cos(i*5+row)*18
+          return <path key={i} transform={'translate('+(i*26-row*5)+' '+(148+row*25)+') scale(1 '+height/85+')'}
+           d="M0-85l-14 35h6l-14 26h8l-16 28h60L14-24h8L8-50h6Z"/>
+         })}
+         <rect y={148+row*25} width="400" height="85"/>
+        </g>)}
+       </svg>
+       <img onLoad={e=>e.currentTarget.classList.add('ready')} src="https://i.ytimg.com/vi/EU_obsIUCwc/hqdefault.jpg" alt="Using focus to grow trees" loading="lazy" decoding="async"/>
        <span className="play-badge" aria-hidden="true"><FiPlay/></span>
       </div>
       <div className="showcase-video-meta">
@@ -338,10 +330,10 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
       </div>
      </a>
     </div>
-   </article>
+   </article>}
 
-   <article id="utopias" className="depth-card depth-card-wide">
-    <h3>Post-scarcity utopias &amp; how to make them more likely</h3>
+   {(!topic||topic==='utopias')&&<article id="utopias" className="depth-card depth-card-wide">
+    <TopicHeading>Post-scarcity utopias &amp; how to make them more likely</TopicHeading>
     <div className="interest-prose utopia-essay">
      <p>Sometime in our century, we will accomplish the following world-changing feats:</p>
      <ol>
@@ -390,10 +382,10 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
       <span><strong>AI alignment</strong><small>Nexus notes</small></span>
      </Link>
     </div>
-   </article>
+   </article>}
 
-   <article id="lucid-dreaming" className="depth-card">
-    <h3>Lucid dreaming</h3>
+   {(!topic||topic==='lucid-dreaming')&&<article id="lucid-dreaming" className="depth-card">
+    <TopicHeading>Lucid dreaming</TopicHeading>
     <div className="interest-prose">
      <p>
       I used to have lucid dreams consistently. I now have them 1-3 times a month. I suspect I will have more as soon as I get around to fixing my sleep. Pretty cool things can happen in lucid dreams.
@@ -434,10 +426,10 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
      <a href="https://www.facebook.com/groups/luciddreamingPLANIT/" target="_blank" rel="noreferrer">PLANIT group <FiArrowUpRight aria-hidden="true"/></a>
      <a href="https://www.facebook.com/groups/1061578314048618/" target="_blank" rel="noreferrer">Lucid dreaming community <FiArrowUpRight aria-hidden="true"/></a>
     </div>
-   </article>
+   </article>}
 
-   <article id="warhammer" className="depth-card">
-    <h3>Warhammer 40K</h3>
+   {(!topic||topic==='warhammer')&&<article id="warhammer" className="depth-card">
+    <TopicHeading>Warhammer 40K</TopicHeading>
     <p>
      I collect <Ref to="https://www.warhammer.com/en-GB/shop/warhammer-40000/space-marines/blood-angels">Blood Angels</Ref>. I also just overall like the books, games, shows, everything about Warhammer 40K.
     </p>
@@ -454,12 +446,12 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
      <a href="https://store.steampowered.com/app/2183900/Warhammer_40000_Space_Marine_2/" target="_blank" rel="noreferrer">Space Marine 2 <FiArrowUpRight aria-hidden="true"/></a>
      <a href="https://www.blacklibrary.com/" target="_blank" rel="noreferrer">Black Library <FiArrowUpRight aria-hidden="true"/></a>
     </div>
-   </article>
+   </article>}
 
-   <article id="wiki" className="depth-card depth-card-wide depth-wiki-card">
+   {(!topic||topic==='wiki')&&<article id="wiki" className="depth-card depth-card-wide depth-wiki-card">
     <div className="depth-card-head">
      <div>
-      <h3>Building a personal wiki / second brain</h3>
+      <TopicHeading>Building a personal wiki / second brain</TopicHeading>
       <p>I take notes on things I study. Watching the mind map grow is satisfying.</p>
      </div>
      <div className="depth-link-row">
@@ -468,10 +460,10 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
      </div>
     </div>
     <WikiConstellation/>
-   </article>
+   </article>}
 
-   <article id="podcasts" className="depth-card">
-    <h3><FiHeadphones className="card-icon" aria-hidden="true"/> Podcasts</h3>
+   {(!topic||topic==='podcasts')&&<article id="podcasts" className="depth-card">
+    <TopicHeading><FiHeadphones className="card-icon" aria-hidden="true"/> {podcastTitle}</TopicHeading>
     <div className="podcast-list">
      {podcastsList.map(pod=>
       <a key={pod.name} className="podcast-pill" href={pod.url} target="_blank" rel="noreferrer">
@@ -480,16 +472,14 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
       </a>
      )}
     </div>
-   </article>
+   </article>}
 
-   <article id="reading" className="depth-card depth-card-wide depth-reading-card">
-    <h3>Reading</h3>
+   {(!topic||topic==='reading')&&<article id="reading" className="depth-card depth-card-wide depth-reading-card">
+    <TopicHeading>Reading</TopicHeading>
+    <div className="reading-layout">
+    {topic&&<section className="about-books"><h2><FiBookOpen/> My bookshelf</h2><CoverGrid/></section>}
     <ul className="reading-tree">
-     <li>
-      <button type="button" className="reading-branch-btn" onClick={onJumpBooks}>
-       Books ↓
-      </button>
-     </li>
+     {!topic&&<li><button type="button" className="reading-branch-btn" onClick={onJumpBooks}>Books ↓</button></li>}
      <li>
       <strong>Blogs &amp; essays</strong>
       <ul>
@@ -502,12 +492,14 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
       </ul>
      </li>
     </ul>
-   </article>
+    </div>
+   </article>}
 
-   <article id="content" className="depth-card depth-card-wide depth-content-card">
-    <h3>Content</h3>
+   {(!topic||topic==='videos')&&<article id="content" className="depth-card depth-card-wide depth-content-card">
+    <TopicHeading>{topic?videoTitle:'Content'}</TopicHeading>
+    {topic&&<VideoCarousel/>}
     <div className="content-sections">
-     <section className="nonsense-sub">
+     {!topic&&<section className="nonsense-sub">
       <h4>Writing</h4>
       <div className="content-writing-grid">
        <Link className="podcast-pill" to="/research">
@@ -519,9 +511,9 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
         <FiArrowRight aria-hidden="true"/>
        </Link>
       </div>
-     </section>
+     </section>}
      <section className="nonsense-sub">
-      <h4>Videos</h4>
+      {!topic&&<h4>Videos</h4>}
       <div className="content-videos-list">
        <div className="content-video-entry">
         <a className="content-video-title" href="https://www.youtube.com/@Playground_Of_Tomorrow/" target="_blank" rel="noreferrer">
@@ -552,24 +544,25 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
       </div>
      </section>
     </div>
-   </article>
+   </article>}
 
-   <article id="urbex" className="depth-card">
-    <h3>Urbex</h3>
+   {(!topic||topic==='urbex')&&<article id="urbex" className="depth-card">
+    <TopicHeading>Urbex</TopicHeading>
     <p>My friends and I like to explore places, sometimes underground.</p>
     <UrbexCarousel onOpen={onOpenLightbox}/>
     <UrbexVideoEmbed/>
-   </article>
+   </article>}
 
-   <article id="nonsense" className="depth-card depth-card-wide depth-nonsense-card">
-    <h3>Nonsense projects</h3>
+   {(!topic||topic==='nonsense'||project)&&<article id="nonsense" className="depth-card depth-card-wide depth-nonsense-card">
+    <TopicHeading>{project?.label||'Nonsense projects'}</TopicHeading>
     <div className="nonsense-grid">
-     <section className="nonsense-sub nonsense-sub-wide">
-      <h4>Science-y experiments</h4>
+     {(!project||project.id==='experiments')&&<section className="nonsense-sub nonsense-sub-wide">
+      {!project&&<h4>Science-y experiments</h4>}
+      {project&&<div className="project-links"><ExperimentLinks/></div>}
       <VideoCarousel/>
-     </section>
-     <section className="nonsense-sub nonsense-sub-wide">
-      <h4>Random constructions</h4>
+     </section>}
+     {(!project||project.id==='constructions')&&<section className="nonsense-sub nonsense-sub-wide">
+      {!project&&<h4>Random constructions</h4>}
       <p>For fun and glory.</p>
       <div className="depth-media-list constructions-list">
        <Link className="depth-media-item" to="/projects/cloud-ceiling">
@@ -586,9 +579,9 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
       <div className="depth-link-row">
        <Link to="/projects">All projects <FiArrowRight aria-hidden="true"/></Link>
       </div>
-     </section>
-     <section id="cosplay" className="nonsense-sub nonsense-sub-wide cosplay-section">
-      <h4>Cosplay</h4>
+     </section>}
+     {(!project||project.id==='cosplay')&&<section id="cosplay" className="nonsense-sub nonsense-sub-wide cosplay-section">
+      {!project&&<h4>Cosplay</h4>}
       <div className="cosplay-entries">
        <div id="cosplay-hidan" className="cosplay-entry cosplay-entry-link">
         <div className="depth-media-list">
@@ -603,181 +596,84 @@ function InterestsSection({onJumpBooks,onOpenLightbox}:{onJumpBooks?:()=>void,on
         <CosplayGalleryEntry key={entry.id} entry={entry} onOpen={onOpenLightbox}/>
        ))}
       </div>
-     </section>
+     </section>}
     </div>
-   </article>
+   </article>}
   </div>
  </section>
 }
 
-type TocItem = {id:string,label:string,sub?:boolean}
-const tocItems:TocItem[] = [
- {id:'bio',label:'Bio'},
- {id:'interests',label:'Interests'},
- {id:'transhumanism',label:'Transhumanism',sub:true},
- {id:'utopias',label:'Post-scarcity utopias',sub:true},
- {id:'lucid-dreaming',label:'Lucid dreaming',sub:true},
- {id:'warhammer',label:'Warhammer 40K',sub:true},
- {id:'wiki',label:'Second brain',sub:true},
- {id:'podcasts',label:'Podcasts',sub:true},
- {id:'reading',label:'Reading',sub:true},
- {id:'content',label:'Content',sub:true},
- {id:'urbex',label:'Urbex',sub:true},
- {id:'nonsense',label:'Nonsense projects',sub:true},
- {id:'books',label:'My bookshelf'},
- {id:'work',label:'Work'},
- {id:'teaching',label:'Teaching'}
-]
+const topics=interestGroups.flatMap(group=>group.items.filter(item=>item.to.startsWith('/about')))
+const chapterUrl=(id:string)=>id==='bio'?'/about':'/about?section='+id
 
-function Toc({activeId,onJump,open,onClose}:{activeId:string,onJump:(id:string)=>void,open:boolean,onClose:()=>void}){
- const railRef=useRef<HTMLElement>(null)
- useEffect(()=>{
-  const rail=railRef.current
-  const activeBtn=rail?.querySelector<HTMLButtonElement>('button.active')
-  if(!rail||!activeBtn)return
-  const item=activeBtn.getBoundingClientRect(),bounds=rail.getBoundingClientRect()
-  if(activeId==='bio')rail.scrollTop=0
-  else if(item.bottom>bounds.bottom)rail.scrollTop+=item.bottom-bounds.bottom+4
-  else if(item.top<bounds.top)rail.scrollTop+=item.top-bounds.top-4
- },[activeId])
- return <>
-  {open&&<div className="about-toc-backdrop" onClick={onClose} aria-hidden="true"/>}
-  <aside ref={railRef} className={'about-toc-rail'+(open?' is-open':'')} aria-label="On this page">
-   <nav className="about-toc">
-    <div className="toc-head">
-     <span className="toc-label">Contents</span>
-     {open&&<button type="button" className="toc-close" aria-label="Close contents" onClick={onClose}><FiX aria-hidden="true"/></button>}
-    </div>
-    <ul>
-     {tocItems.map(({id,label,sub})=>
-      <li key={id} className={sub?'toc-sub':undefined}>
-       <button type="button" className={activeId===id?'active':undefined} aria-current={activeId===id?'location':undefined} onClick={()=>{onJump(id);onClose()}}>
-        {label}
-       </button>
+function AboutChapter({chapter,section}:{chapter:TocItem,section:string}){
+ const {hash}=useLocation()
+ const [lightbox,setLightbox]=useState<LightboxState|null>(null)
+ const {id,sub}=chapter
+ const current=topics.findIndex(item=>item.id===id)
+ const next=current>=0?topics[current+1]:undefined
+ useLayoutEffect(()=>{
+  const reader=document.getElementById('main')
+  reader?.scrollTo(0,0)
+  reader?.querySelector('.about-toc [aria-current]')?.scrollIntoView({block:'nearest'})
+  const target=id==='bio'&&hash==='#ai-alignment'?'ai-alignment':section
+  if(target!=='ai-alignment'&&!section.startsWith('cosplay-'))return
+  // Layout resets the reader on route changes. Apply deep links after that reset.
+  const frame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:'start'}))
+  return ()=>cancelAnimationFrame(frame)
+ },[section,hash,id])
+
+ return <div className="about-page chapters">
+  <aside className="about-toc-rail">
+   <nav className="about-toc" aria-label={sub?'Interests':'Bio'}>
+    {sub?interestGroups.map(({heading,items})=><section className="rail-group" key={heading}>
+     {heading&&<strong>{heading}</strong>}
+     <ul>{items.map(item=><li key={item.id}>
+      <Link to={item.to} aria-current={id===item.id?'page':undefined}>{item.label}</Link>
+     </li>)}</ul>
+    </section>):<ul>
+     {desktopChapters.filter(item=>!item.sub&&item.id!=='interests').map(item=>
+      <li key={item.id}>
+       <Link to={chapterUrl(item.id)} aria-current={id===item.id?'page':undefined}>{item.label}</Link>
       </li>
      )}
-    </ul>
+    </ul>}
    </nav>
   </aside>
- </>
+  <div className="about-main">
+   {!sub&&<div className="content-list-header">
+    <h1>{chapter.label}</h1>
+    {id==='work'&&<a className="cv-pill" href={cvUrl} target="_blank" rel="noreferrer"><FiFileText/> Full CV <FiArrowUpRight/></a>}
+    {id==='bio'&&<Link className="chapter-research" to="/research">AI alignment research <FiArrowRight/></Link>}
+   </div>}
+   {id==='bio'&&<section id="bio" className="about-section">
+    <BioJourney key={hash} initiallyExpanded={hash==='#ai-alignment'}/>
+    <div className="chapter-links">
+     <Link to={chapterUrl('work')}>Work <FiArrowRight/></Link>
+     <Link to={chapterUrl('teaching')}>Teaching <FiArrowRight/></Link>
+     <button type="button" onClick={openInterests}>Interests</button>
+    </div>
+   </section>}
+   {sub&&<>
+    <InterestsSection topic={id} onOpenLightbox={setLightbox}/>
+    <div className="chapter-links">
+     <button type="button" onClick={openInterests}>Interests</button>
+     {next&&<Link to={chapterUrl(next.id)}>{next.label} <FiArrowRight/></Link>}
+    </div>
+   </>}
+   {id==='work'&&<WorkRailSection compact/>}
+   {id==='teaching'&&<TeachingRailSection compact/>}
+  </div>
+  <MediaLightbox state={lightbox} onClose={()=>setLightbox(null)}
+   onChange={index=>setLightbox(prev=>prev?{...prev,index}:null)}/>
+ </div>
 }
 
 export default function AboutStudies(){
  const {search}=useLocation()
- const booksRef=useRef<HTMLElement>(null)
- const [activeId,setActiveId]=useState('bio')
- const [tocOpen,setTocOpen]=useState(false)
- const [lightbox,setLightbox]=useState<LightboxState|null>(null)
- const lockUntil=useRef(0)
-
- useEffect(()=>{
-  if(!tocOpen)return
-  const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setTocOpen(false)}
-  document.addEventListener('keydown',onKey)
-  return ()=>document.removeEventListener('keydown',onKey)
- },[tocOpen])
-
- const jumpTo=(id:string)=>{
-  const target=document.getElementById(id)
-  const reader=target?.closest('main')
-  if(!target||!reader)return
-  setActiveId(id)
-  const instant=window.matchMedia('(max-width: 900px), (prefers-reduced-motion: reduce)').matches
-  lockUntil.current=Date.now()+(instant?80:650)
-  const offset=window.innerWidth<=900?58:18
-  const top=reader.scrollTop+target.getBoundingClientRect().top-reader.getBoundingClientRect().top-offset
-  reader.scrollTo({top,behavior:instant?'instant':'smooth'})
- }
-
- useEffect(()=>{
-  const params=new URLSearchParams(search||location.search)
-  const part=Number(params.get('part'))
-  const section=params.get('section')
-  const reader=document.getElementById('main')
-  if(!reader)return
-  const frame=requestAnimationFrame(()=>{
-   if(section){
-    const target=document.getElementById(section)
-    if(target){
-     const offset=window.innerWidth<=900?58:18
-     const top=reader.scrollTop+target.getBoundingClientRect().top-reader.getBoundingClientRect().top-offset
-     reader.scrollTo({top,behavior:'instant'})
-     setActiveId(section.startsWith('cosplay')?'nonsense':section)
-     return
-    }
-   }
-   if(part===5&&booksRef.current){
-    const offset=18
-    const top=reader.scrollTop+booksRef.current.getBoundingClientRect().top-reader.getBoundingClientRect().top-offset
-    reader.scrollTo({top,behavior:'instant'})
-    setActiveId('books')
-   }else{
-    reader.scrollTop=0
-    setActiveId('bio')
-   }
-  })
-  return ()=>cancelAnimationFrame(frame)
- },[search])
-
- useEffect(()=>{
-  const reader=document.getElementById('main')
-  if(!reader)return
-  const ids=tocItems.map(item=>item.id)
-  const update=()=>{
-   if(Date.now()<lockUntil.current)return
-   const rTop=reader.getBoundingClientRect().top
-   if(reader.scrollTop+reader.clientHeight>=reader.scrollHeight-24){
-    setActiveId(ids[ids.length-1])
-    return
-   }
-   let current=ids[0]
-   let bestTop=-Infinity
-   for(const id of ids){
-    const el=document.getElementById(id)
-    if(!el)continue
-    const top=el.getBoundingClientRect().top-rTop
-    if(top<=160&&top>bestTop+8){
-     current=id
-     bestTop=top
-    }
-   }
-   setActiveId(current)
-  }
-  reader.addEventListener('scroll',update,{passive:true})
-  update()
-  return ()=>reader.removeEventListener('scroll',update)
- },[])
-
- const activeLabel=tocItems.find(item=>item.id===activeId)?.label||'Contents'
-
- return <div className="about-page">
-  <div className="about-toc-bar">
-   <button type="button" className="about-toc-toggle" aria-expanded={tocOpen} onClick={()=>setTocOpen(v=>!v)}>
-    <FiList aria-hidden="true"/><span>Contents</span><small>· {activeLabel}</small>
-   </button>
-  </div>
-  <Toc activeId={activeId} onJump={jumpTo} open={tocOpen} onClose={()=>setTocOpen(false)}/>
-  <div className="about-main">
-   <div className="content-list-header">
-    <div><h1>About me</h1></div>
-    <a className="cv-pill" href={cvUrl} target="_blank" rel="noreferrer"><FiFileText aria-hidden="true"/> CV <FiArrowUpRight aria-hidden="true"/></a>
-   </div>
-   <section id="bio" className="about-section" aria-labelledby="bio-heading">
-    <h2 id="bio-heading"><FiUser aria-hidden="true"/> Bio</h2>
-    <BioProse/>
-   </section>
-   <InterestsSection onJumpBooks={()=>jumpTo('books')} onOpenLightbox={setLightbox}/>
-   <section ref={booksRef} id="books" className="about-section about-books" data-chapter="5" aria-labelledby="about-books-heading">
-    <h2 id="about-books-heading"><FiBookOpen aria-hidden="true"/> My bookshelf</h2>
-    <CoverGrid/>
-   </section>
-   <WorkRailSection/>
-   <TeachingRailSection/>
-  </div>
-  <MediaLightbox
-   state={lightbox}
-   onClose={()=>setLightbox(null)}
-   onChange={index=>setLightbox(prev=>prev?{...prev,index}:null)}
-  />
- </div>
+ const params=new URLSearchParams(search)
+ const section=params.get('section')||(params.get('part')==='5'?'books':'bio')
+ const id=section==='interests'?'bio':desktopSection(section)
+ const chapter=desktopChapters.find(item=>item.id===id)||tocItems.find(item=>item.id===id)||desktopChapters[0]
+ return <AboutChapter key={section} chapter={chapter} section={section}/>
 }

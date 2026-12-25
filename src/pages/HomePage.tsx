@@ -1,8 +1,10 @@
-import {useState} from 'react'
+import {cut,variant} from '../studies/variant'
+import {lazy,Suspense,useState} from 'react'
 import Mural from './Mural'
 import Interests from './Interests'
 import {Link} from 'react-router-dom'
-import {FiArrowUpRight, FiMail} from 'react-icons/fi'
+import {useDesktop} from '../utils/useDesktop'
+import {FiArrowUpRight,FiMail} from 'react-icons/fi'
 import {cvUrl,profileLinks} from '../data/profileLinks'
 
 const decFacebook='https://www.facebook.com/decArt.it'
@@ -29,18 +31,28 @@ function Credit({id}:{id:number}){
  const source=<a href={id===17?overvision:id>=13?decFacebook:id===12?samsara:id===0?facebook:id===6?mirrorGallery:gallery} target="_blank" rel="noreferrer">Art by {label} · D.E.C. <FiArrowUpRight/></a>
  return <div className="credit">{source}</div>
 }
-function Contact(){
+function Contact({desktop}:{desktop:boolean}){
  return <div className="where"><a href={email.href}><FiMail/> {email.href.slice(7)}</a><div>
  {profileLinks.filter(p=>p.external).map(p=><a key={p.id} href={p.href} target="_blank" rel="me noreferrer">{p.label}</a>)}
- <a href={cvUrl} target="_blank" rel="noreferrer">CV <FiArrowUpRight/></a></div></div>
+ {!desktop&&<a href={cvUrl} target="_blank" rel="noreferrer">CV <FiArrowUpRight/></a>}</div></div>
 }
 const reflections:Partial<Record<number,string>>={
  0:'How it feels working on alignment',
  11:'(Literally me)',
  12:'Samsara Simulation'
 }
+const StudyHome=lazy(()=>import('../studies/StudyHome'))
 export default function HomePage(){
+ const desktop=useDesktop()
+ if(cut===3||(desktop&&variant&&variant!==10))return <Suspense><StudyHome/></Suspense>
+ return <MuralHome/>
+}
+
+function MuralHome(){
+ const desktop=useDesktop()
  const [id,setId]=useState(6)
+ const [expanded,setExpanded]=useState(false)
+ const cinema=desktop&&variant===10
  const [breaking,setBreaking]=useState(false)
  return <div className="landing">
   <div className="mural-stage">
@@ -48,9 +60,18 @@ export default function HomePage(){
   </div>
   <div className="nameplate">
    <h1>Nika Koghuashvili</h1>
-   <p>Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms. I do <Link to="/research">AI alignment research</Link> at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer" style={{whiteSpace:'nowrap'}}>LASR Labs</a>, trying to make it go well for us.</p>
+   {desktop?<div className="home-intro">
+    <p className="home-role">I do <Link to="/research">AI alignment research</Link> at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer">LASR Labs</a>.</p>
+    <p>Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms.</p>
+    <div className="home-work">
+     <a href="https://www.arcadiaimpact.org/research/understanding-and-stress-testing-alignment-sft" target="_blank" rel="noreferrer">Understanding And Stress-Testing Alignment SFT <FiArrowUpRight/></a>
+     <a href={cvUrl} target="_blank" rel="noreferrer">CV <FiArrowUpRight/></a>
+    </div>
+   </div>:
+   <p>Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms. I do <Link to="/research">AI alignment research</Link> at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer" style={{whiteSpace:'nowrap'}}>LASR Labs</a>, trying to make it go well for us.</p>}
   </div>
-  <Interests/>
+  {cinema&&<button className="show-topics" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>Interests <span>{expanded?'−':'+'}</span></button>}
+  {(!cinema||expanded)&&<Interests desktop={desktop}/>}
   {!breaking&&reflections[id]&&<div key={id} className={'reflection painting-'+id}>
    {id===11&&<svg className="angel-arrow" viewBox="0 0 28 32" width="22" height="26" aria-hidden="true">
     <path d="M14.5 30 C13 21 14 13 14 4"/>
@@ -58,7 +79,7 @@ export default function HomePage(){
    </svg>}
    <span>{reflections[id]}</span>
   </div>}
-  <Contact/>
+  <Contact desktop={desktop}/>
   <Credit id={id}/>
  </div>
 }

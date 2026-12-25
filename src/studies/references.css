@@ -1,0 +1,31 @@
+.cut3 .reference{color:var(--spot);text-decoration:underline;text-decoration-color:#a6ecdc77;text-underline-offset:.17em;text-decoration-thickness:1px}
+.cut3 span.reference{cursor:help;text-decoration-style:dotted}
+.cut3 .reference[aria-expanded=true]{text-decoration-color:currentColor;color:white}
+.cut3:has(.references) .frame-details{visibility:hidden}
+.cut3 .references{z-index:5;--light:var(--spot)}
+.references .destinations{left:64%;top:40%;width:29vw;gap:4vh}
+.references .portal{padding:1.4vh 1.4vw;cursor:pointer;text-decoration:none}
+.references .portal strong{font-size:clamp(19px,1.75vw,32px)}
+.references .portal>svg:last-child{flex:none}
+.references .books{--light:#ffe09c}
+.references .books .destinations{grid-template-columns:repeat(2,auto);justify-content:space-between;gap:13vh 0;left:65%;top:46%;width:32vw}
+.references .books .portal{left:0;padding:0;width:min(12vw,20vh);aspect-ratio:2/3;box-shadow:0 8px 28px #000b;transform:none;transition:scale .2s}
+.references .books .portal:nth-child(1){transform-origin:left top}
+.references .books .portal:nth-child(2){transform-origin:right top}
+.references .books .portal:nth-child(3){transform-origin:left bottom}
+.references .books .portal:nth-child(4){transform-origin:right bottom}
+.references .books .portal:is(:hover,:focus-visible){scale:1.58;z-index:1}
+@media(prefers-reduced-motion:reduce){.references .books .portal{transition:none}}
+.references .books img{width:100%;height:100%}
+.references .books strong{display:grid;place-items:center;width:100%;height:100%;background:repeating-radial-gradient(ellipse at 20% 110%,transparent 0 4.8%,#ec643477 5.25%,transparent 5.7%),#16151a;color:#fff5e6;font:600 min(3.1vw,5vh)/1 var(--mono);text-align:center}
+@media(prefers-reduced-motion:reduce){.references *{animation:none!important}}
+.references.vision:before{background:linear-gradient(90deg,transparent 54%,#050914a8 73%)}
+.references .filaments .lead{stroke-width:1;opacity:.8;animation-duration:.18s}
+.references .main-tendril path:not(.pulse){animation-delay:.15s;animation-fill-mode:backwards}
+.references .motives .portal:nth-child(even){left:2vw}
+
+.references .worlds .destinations{left:64%;top:48%;gap:5vh}
+.references .worlds .portal:nth-child(even){left:2vw}
+.references .worlds .portal img{height:10vh;width:5vw}
+.references .worlds .portal strong{font-size:clamp(18px,1.65vw,31px)}
+.references .worlds .portal small{margin-top:.25em}

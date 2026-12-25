@@ -1,9 +1,12 @@
 import fm from 'front-matter'
-import {useParams} from 'react-router-dom'
+import {Link,useParams} from 'react-router-dom'
 import {normalizeNoteName} from '../utils/markdownHelper'
 import {generateMarkdownPreview,type FilterablePost} from '../utils/postCollectionHelper'
 import Entry from '../components/Entry'
 import PostCollectionPage from '../components/PostCollectionPage'
+import ExperimentLinks from '../components/ExperimentLinks'
+import {cosplayEntries} from '../data/cosplays'
+import {useDesktop} from '../utils/useDesktop'
 import NotFoundPage from './NotFoundPage'
 
 // Read from /vaults/Projects (aliased to repo vaults/ in journey.local and native in root).
@@ -23,9 +26,22 @@ const projects:FilterablePost[]=Object.entries(notes).map(([path,raw])=>{
  }
 })
 
+function ProjectLinks(){
+ return <div className="project-links">
+  <h2>Science-y experiments</h2>
+  <ExperimentLinks/>
+  <Link to="/about?section=wiki">Building a personal wiki / second brain <span>→</span></Link>
+  <h2>Cosplay</h2>
+  {cosplayEntries.map(({id,title})=><Link key={id} to={'/about?section=cosplay-'+id}>{title} <span>→</span></Link>)}
+ </div>
+}
+
 export default function ProjectsPage(){
+ const desktop=useDesktop()
  const {slug}=useParams()
- if(!slug)return <PostCollectionPage title="Projects" kind="projects" posts={projects} emptyLabel="No projects yet."/>
+ if(!slug)return <PostCollectionPage title="Projects" kind="projects" posts={projects}
+  intro={desktop&&<h2 className="project-heading">Random constructions</h2>}
+  afterFeed={desktop&&<ProjectLinks/>} emptyLabel="No projects yet."/>
  const post=projects.find(item=>item.slug===slug)
  return post?<Entry kind="projects" post={post}/>:<NotFoundPage/>
 }

@@ -1,4 +1,5 @@
-import {fracture,type Point} from './fracture'
+import {variant} from '../studies/variant'
+import {fracture,glassTiming,type Point} from './fracture'
 import {shardLayer} from './shardLayer'
 import {useEffect,useRef,useState} from 'react'
 
@@ -215,7 +216,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
    }
   }
 
-  let current=ids[Math.floor(Math.random()*ids.length)]
+  let current=variant===10&&window.innerWidth>900?14:ids[Math.floor(Math.random()*ids.length)]
   let scene:HTMLCanvasElement|undefined,animation=0,disposed=false,timer:number|undefined
   function render(id:number,w:number,h:number){
    const img=pictures.get(id)!
@@ -223,7 +224,8 @@ export default function Mural({onChange,onBreak,description}:{description:string
    return id===0?frame(img,w,h):galleryFrame(img,w,h,id)
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const releaseRate=.19,fallSpeed=1.5,spreadMs=300,holdMs=200
+  const {releaseRate,spreadMs}=glassTiming
+  const fallSpeed=1.5,holdMs=200
   let layer:ReturnType<typeof shardLayer>|null=null
   let glAttempted=false
   function prepareBreak(hit?:Point){
@@ -277,7 +279,7 @@ export default function Mural({onChange,onBreak,description}:{description:string
    clearTimeout(timer)
    if(document.hidden)return
    precompute()
-   if(!location.search.includes('sample=')){
+   if(window.innerWidth<=900&&!location.search.includes('sample=')){
     timer=window.setTimeout(()=>advance.current(),(10+Math.floor(Math.random()*21))*1000)
    }
   }

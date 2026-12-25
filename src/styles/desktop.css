@@ -1,0 +1,169 @@
+/* Desktop navigation */
+.journal nav .nav-cv{padding-left:1.5vw;border-left:1px solid var(--line);color:var(--accent);gap:5px}
+.journal .nav-cv svg{display:block}
+[data-design=path] .shell.home .landing:has(.interests){
+ --column:min(46vw,760px);
+ height:auto;min-height:100%;padding:3.6vh 5vw;gap:clamp(14px,2vh,36px);
+ background:#111115
+}
+[data-design=path] .home .landing:has(.interests) .nameplate h1{font-size:min(5.35vw,9vh,96px);margin:0 0 1.4vh}
+[data-design=path] .home .landing:has(.interests) .home-intro p{
+ font-size:clamp(16px,min(1.26vw,2.3vh),21px);color:#cdc8c1;max-width:52ch;line-height:1.48
+}
+[data-design=path] .home .landing:has(.interests) .home-intro .home-role{
+ font:450 clamp(22px,min(2.1vw,3.5vh),38px)/1.22 var(--serif);
+ letter-spacing:-.012em;color:var(--ink);margin-bottom:1.4vh
+}
+.home .home-role a:first-child{font-weight:550}
+.home .home-role a:last-child{color:inherit}
+.home-work,.chapter-links,.fellowship{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.home-work{margin-top:2vh;gap:16px}
+.home .home-work a,.chapter-links :is(a,button),.fellowship a,.chapter-research{
+ pointer-events:auto;display:inline-flex;align-items:center;gap:.42em;
+ text-decoration:none;font:550 clamp(14px,1.05vw,17px)/1.4 var(--sans);color:var(--accent)
+}
+.home .home-work a:first-child{padding:9px 14px;border:1px solid #ffce9359;border-radius:4px;background:#ffca8812;color:#ffd49f}
+.home .home-work a:first-child:hover{background:#ffca8824;border-color:#ffcf98}
+.home-work svg{flex:none}
+.home .interests{font-size:clamp(16px,min(1.28vw,2.32vh),22px)}
+.home .interests-heading{color:#ded8ce}
+.home .interests li:last-child svg{font-size:.83em;vertical-align:-.1em;color:#ffcf98;margin-left:6px}
+.home .where div{color:#d2cfc9}
+@media(max-height:800px){
+ [data-design=path] .shell.home .landing:has(.interests){padding-block:3vh;gap:16px}
+ .home .interests ul{line-height:1.5}
+ .home-work{margin-top:12px}
+}
+
+
+/* Chapters reuse the section links from the long About page. */
+.chapters .about-toc a{
+ display:block;padding:7px 0 7px 15px;margin-left:-1px;border-left:2px solid transparent;
+ font:500 15px/1.34 var(--sans);color:#d5d2cc
+}
+.chapters .toc-sub a{padding-left:26px;font-size:13.5px;color:#abaeb1;font-weight:400}
+.chapters .about-toc a[aria-current]{
+ color:var(--accent);border-color:currentColor;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,transparent),transparent)
+}
+.chapters a:hover,.chapter-links :is(a,button):hover,.project-links a:hover,.fellowship a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.chapters .about-section{padding-bottom:22px}
+.chapters .depth-card{padding:0;border:none;background:none}
+.chapters .depth-card h1{font:500 clamp(32px,3vw,52px)/1.14 var(--head);letter-spacing:-.025em;margin:0 0 8px}
+.topic-trail{display:flex;gap:12px;align-items:center;padding:28px 0 17px;font:500 15px var(--sans);color:var(--accent)}
+.chapters .index-section{padding-top:0}
+.chapters .bio-break{display:block;height:1.1em}
+.journal .chapter-menu button[aria-current]{text-decoration:underline;text-underline-offset:8px}
+.chapters .depth-card p{font-size:17.5px}
+.chapter-links button{background:none;border:0;padding:0;cursor:pointer}
+.chapter-links{padding-block:20px;border-top:1px solid var(--line)}
+.chapters .chapter-links{margin-top:14px}
+.chapters .about-bio+.chapter-links{margin-top:30px}
+.interest-index{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vh,52px) 3vw}
+.interest-index section{min-width:0}
+.interest-index section:first-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;padding-top:2.5vh}
+.interest-index h2{font:500 clamp(26px,2.1vw,37px)/1.14 var(--head);letter-spacing:-.02em;margin-bottom:10px}
+.interest-index a{display:flex;align-items:center;gap:16px;padding:1.25vh 0;border-bottom:1px solid var(--line);font:500 clamp(17px,1.45vw,26px)/1.14 var(--head)}
+.interest-index :is(img,span){width:min(5vw,76px);aspect-ratio:1.42;object-fit:cover;display:grid;place-items:center;background:var(--panel);flex:none}
+.interest-index svg{color:var(--accent);stroke-width:1.4}
+.interest-index a>svg{margin-left:auto;font-size:.8em;flex:none}
+.interest-index section:first-child a{display:block;border:0;padding:0;font-size:clamp(17px,1.38vw,24px);text-wrap:balance}
+.interest-index section:first-child img{display:block;width:100%;aspect-ratio:1.18;margin-bottom:14px;object-fit:cover}
+.interest-index section:first-child a>svg{display:none}
+.interest-index a:hover{text-decoration:none}
+.interest-index section:first-child a:is(:hover,:focus-visible) img{filter:brightness(1.15);outline:2px solid var(--accent);outline-offset:3px}
+.interest-index a:is(:hover,:focus-visible){color:var(--accent)}
+@media(max-height:780px){
+ .interest-index section:first-child img{max-height:18vh}
+ .interest-index section:not(:first-child) a{padding:7px 0}
+ .interest-index{row-gap:2.5vh}
+}
+
+/* Research and related project links */
+.research-intro{margin-bottom:14px;max-width:780px}
+.fellowship{gap:10px 18px;color:#c1c9d2;font:500 15px/1.5 var(--sans)}
+.fellowship span:last-child{font:13px var(--mono);color:var(--muted)}
+.research-intro p{font:400 clamp(17px,1.3vw,21px)/1.58 var(--prose);margin:20px 0;max-width:66ch}
+.research-intro .chapter-links{padding-block:13px}
+.research-contact{border-top:0;padding-top:0}
+.research-intro .chapter-links:not(.research-contact) a:last-child{margin-left:0}
+.research-contact a{font-weight:650}
+.research-intro .term{font:13px var(--mono);white-space:nowrap;color:var(--muted)}
+.research-list-page .headline h2{text-wrap:balance}
+.research-list-page .headline .internal-arrow{font:500 .78em var(--sans);color:var(--accent)}
+.research-list-page .headline:hover h2{color:var(--accent)}
+.research-intro .chapter-links a:last-child{margin-left:auto}
+.project-heading,.project-links h2{font:500 28px/1.2 var(--head);color:var(--accent);margin:12px 0 16px}
+.project-links h2{margin-top:28px}
+.project-links a{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid var(--line);padding:14px 0;font:400 19px/1.4 var(--prose)}
+.project-links span{color:var(--accent)}
+.project-preview .headline img:not(.loaded){position:absolute;width:1px;height:1px;opacity:0}
+.project-preview .headline img:not(.loaded)+div{padding-left:24px}
+
+.journal .chapter-menu{position:relative;display:flex}
+.journal .chapter-menu button{display:flex;align-items:center;gap:5px;color:var(--muted);font:500 14.5px var(--sans);border-bottom:2px solid transparent;padding:6px 0}
+.journal .chapter-menu button:is(:hover,[aria-expanded=true]){color:var(--accent)}
+.journal .chapter-menu button svg{display:inline;width:14px}
+.journal .chapter-menu [aria-expanded=true] svg{transform:rotate(180deg)}
+.journal .chapter-options{position:absolute;top:calc(100% + 10px);right:-1em;min-width:226px;max-height:calc(100dvh - 95px);overflow:auto;background:var(--bg);padding:8px;box-shadow:0 12px 35px #0003;border:1px solid var(--line);z-index:6}
+.journal .chapter-options a{padding:9px 12px;font:450 14px var(--sans);border:0;color:var(--ink)}
+.journal .chapter-options a:hover,.journal .chapter-options a[aria-current]{background:var(--line);color:var(--accent)}
+.journal nav .nav-cv{color:var(--muted)}
+.journal nav .nav-cv:hover{color:var(--accent)}
+
+.journal .chapter-options>a{font-weight:650;border-bottom:1px solid var(--line);margin-bottom:5px;justify-content:space-between}
+.journal .chapter-options>a svg{display:inline}
+.journal .chapter-options{display:grid;grid-template-columns:1fr 1fr;width:448px;column-gap:8px}
+.journal .chapter-options>a{grid-column:1/-1}
+.journal .chapter-options>div:first-of-type{grid-row:span 2;border-right:1px solid var(--line)}
+.journal .chapter-options>div:last-child{grid-column:1/-1;display:flex;border-top:1px solid var(--line);margin-top:5px;justify-content:space-between}
+.journal .chapter-options strong{display:block;padding:6px 12px 2px;color:var(--accent);font:550 14px var(--sans)}
+.journal .chapter-options>div a{padding-block:7px}
+.journal .chapter-options a:focus-visible{outline-offset:-2px}
+
+.chapters .about-bio [data-preview]{position:relative;text-decoration-style:dotted}
+.chapters .about-bio [data-preview]:is(:focus-visible,:hover){background:var(--panel);text-decoration-style:solid}
+.chapters .about-bio [data-preview]:is(:focus-visible,:hover):after{
+ content:attr(data-preview);position:absolute;left:-8px;bottom:calc(100% + 5px);
+ padding:9px 13px;width:max-content;max-width:29vw;
+ background:var(--ink);color:var(--bg);font:500 14px/1.4 var(--sans);z-index:2
+}
+.chapters .grove-art{display:block;position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(#619d96,#f2dd9d 67%)}
+.chapters .grove-art+img{position:relative;opacity:0}
+.chapters .grove-art+img.ready{opacity:1}
+
+.interest-index section:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.chapters .reading-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(175px,20%);gap:3vw;margin-top:25px;align-items:start}
+.chapters .reading-layout .reading-tree{position:sticky;top:25px;margin:0;list-style:none;padding:0}
+.chapters .reading-layout .reading-tree ul{padding:0;list-style:none}
+.chapters .reading-layout .reading-tree ul li{margin-top:13px}
+.chapters .reading-layout .reading-tree a{color:var(--ink)}
+.chapters .reading-layout h2{font:500 25px var(--head);letter-spacing:-.03em}
+
+.chapters .about-toc{max-height:calc(100vh - 112px);overflow:auto}
+.chapters .neuro-layout{display:grid;grid-template-columns:minmax(0,1fr) 24%;gap:3vw;align-items:start;margin-top:1vh}
+.chapters .neuro-layout .interest-prose{display:block;max-width:66ch}
+.chapters .neuro-layout .interest-prose :is(p,li){font:400 clamp(17px,1.3vw,22px)/1.72 var(--prose);margin:0 0 1em}
+.chapters .neuro-layout .interest-prose a{color:var(--accent);text-underline-offset:3px}
+.neuro-media{display:grid;gap:3vh;position:sticky;top:3vh}
+.chapters .neuro-media a{display:block;text-decoration:none;color:var(--ink)}
+.neuro-media a div{position:relative;display:grid;place-items:center}
+.neuro-media img{width:100%;aspect-ratio:1.48;object-fit:cover}
+.neuro-media div svg{position:absolute;color:white;background:#060b10aa;padding:10px;width:42px;height:42px;border-radius:50%;border:1px solid #fffa}
+.neuro-media span{display:block;margin-top:10px;font:500 clamp(14px,1.12vw,19px)/1.28 var(--sans)}
+.neuro-media span svg{display:inline;color:var(--accent);vertical-align:-.14em}
+.chapters .neuro-media a:hover{color:var(--accent)}
+
+.chapters .neuro-layout .neuro-conclusion{margin-top:1.6em;padding-top:1.35em;border-top:1px solid var(--line)}
+.chapters .about-main>#interests{padding-top:clamp(22px,4vh,50px);border-top:0}
+.rail-group strong,.chapters .rail-group>a{display:block;font:500 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);padding:0 0 6px 12px;border:0}
+.chapters .rail-group li a{font-size:14px;padding-block:clamp(4px,.72vh,9px)}
+.rail-group+.rail-group{margin-top:clamp(10px,2vh,20px)}
+.rail-group:last-child{border-top:1px solid var(--line);padding-top:1.2vh}
+@media(max-height:760px){
+ .rail-group+.rail-group{margin-top:9px}
+ .chapters .rail-group li a{font-size:13px;padding-block:4px}
+}
+
+.video-slide .video-thumb{background-position:center;background-size:cover}
+.video-slide .video-thumb img[hidden]{display:none}

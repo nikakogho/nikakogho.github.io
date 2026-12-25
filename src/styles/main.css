@@ -12,3 +12,7 @@
 
 @import './covers.css';
 @import './curated.css';
+
+@import './desktop.css' (min-width:901px) and (min-height:601px);
+
+@import './compact.css' (max-width:900px), (max-height:600px);
