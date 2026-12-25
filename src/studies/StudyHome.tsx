@@ -32,7 +32,8 @@ const topics=[
 ]
 const icons=[FiZap,FiSun,FiMoon,FiBox,FiGlobe,FiBook,FiFeather,FiStar,FiTool,FiMap,FiCompass]
 const title=<h1>Nika Koghuashvili</h1>
-const role=<p className="v-role">I do <Link to="/research">AI alignment research</Link> at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer">LASR Labs</a>.</p>
+const roleText=<>I do <Link to="/research">AI alignment research</Link> <span>at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer">LASR Labs</a>.</span></>
+const role=<p className="v-role">{roleText}</p>
 const why=<p className="v-why">Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms. We currently don't know how to ensure it goes well for humanity, as opposed to it going whichever way the AIs happen to want due to the currently mysterious processes through which they develop motives. I try to do something about that.</p>
 const work=<div className="v-work">
  <a href="https://www.arcadiaimpact.org/research/understanding-and-stress-testing-alignment-sft" target="_blank" rel="noreferrer">Understanding And Stress-Testing Alignment SFT <FiArrowUpRight/></a>
@@ -248,7 +249,7 @@ function CutHome(){
  const step=(by:number)=>setActive(i=>(i+by+newFrames.length)%newFrames.length)
  const film=<Reel frames={newFrames} vertical={cut===2} fitted={cut===3} selection={selection}/>
  const intro=<section className="statement">
-  {title}{role}
+  {cut===3?<h1 className="v-role">{roleText}</h1>:<>{title}{role}</>}
   {cut===4&&currentWork}
   {cut===3?<References onReading={setReferencing}/>:why}
   {cut!==4&&currentWork}

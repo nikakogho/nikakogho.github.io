@@ -52,3 +52,5 @@ Nexus/*.svg
 Nexus/.obsidian
 
 **/.obsidian/
+
+/tmp/
