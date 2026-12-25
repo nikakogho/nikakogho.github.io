@@ -154,7 +154,7 @@ function startSmoke(node:SVGFEDisplacementMapElement|null){
 function CompactHome(){
  const [active,setActive]=useState(0)
  const [gallery,setGallery]=useState<LightboxState|null>(null)
- const {frames,ready}=useFilm(active)
+ const frames=useFilm(active)
  const item=frames[active]
  const reduced=useMediaQuery('(prefers-reduced-motion: reduce)')
  const video=useOpeningClip(active===0,false,reduced)
@@ -190,14 +190,14 @@ function CompactHome(){
    <section>{title}{role}{currentWork}<References compact/></section>
    <button className="pocket-interests" onClick={openInterests}>My Interests <FiChevronDown/></button>
    <section aria-live="polite"><FrameDetails item={item} open={setGallery}/></section>
-   <div ref={controls} className="pocket-strip" data-ready={ready} inert={!ready}>{[-2,-1,0,1,2].map(offset=>{
+   <div ref={controls} className="pocket-strip">{[-2,-1,0,1,2].map(offset=>{
     const index=wrap(active+offset)
     const frame=frames[index]
-    return <button key={offset} aria-current={offset===0?'step':undefined} aria-label={frame.label} onClick={()=>select(index)}>
+    return <button key={offset} inert={!frame.visible} aria-current={offset===0?'step':undefined} aria-label={frame.label} onClick={()=>select(index)}>
      <img alt="" src={frame.visible?frame.image:undefined} fetchPriority={offset===0?'high':'low'}/>
     </button>
    })}</div>
-   <div className="pocket-controls" data-ready={ready} inert={!ready}>
+   <div className="pocket-controls">
     <button aria-label="Previous" onClick={()=>step(-1)}><FiArrowLeft/></button>
     <button aria-label="Next" onClick={()=>step(1)}><FiArrowRight/></button>
    </div>
@@ -211,7 +211,7 @@ function CutHome(){
  const impact=useRef<{x:number,y:number}|undefined>(undefined)
  const selection=useState(cut===3?0:cut===2?4:2)
  const [active,setActive]=selection
- const {frames:staged,ready:filmReady}=useFilm(active,cut===3)
+ const staged=useFilm(active,cut===3)
  const newFrames=cut===3?staged:legacyFrames
  const [details,setDetails]=useState({index:active,exiting:false,breaking:false})
  const startBreak=useCallback(()=>setDetails(old=>old.breaking?old:{...old,breaking:true}),[])
@@ -248,7 +248,7 @@ function CutHome(){
   }
  },[active,details,gallery,reading,referencing,reduced,setActive])
  const step=(by:number)=>setActive(i=>(i+by+newFrames.length)%newFrames.length)
- const film=<Reel frames={newFrames} vertical={cut===2} fitted={cut===3} ready={filmReady} selection={selection}/>
+ const film=<Reel frames={newFrames} vertical={cut===2} fitted={cut===3} selection={selection}/>
  const intro=<section className="statement">
   {cut===3?<h1 className="v-role">{roleText}</h1>:<>{title}{role}</>}
   {cut===4&&currentWork}

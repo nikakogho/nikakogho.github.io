@@ -96,7 +96,7 @@ html[data-cut="5"]{--paper:#211417;--text:#fbead2;--spot:#f8bb74;--type:var(--se
  height:calc(var(--scale)*var(--photo-height) + var(--caption));
  top:50%;bottom:auto;transform:translate(var(--pull,0px),-50%) perspective(70vw) rotateY(calc(var(--turn)*.5));
  background:#081014;outline:1px solid #ffffff40;
- transition:width .5s,left .5s,height .5s,opacity .4s,transform .4s
+ transition:width .5s,left .5s,height .5s,opacity .45s ease-out,transform .4s
 }
 .cut3 .reel-track.dragging .still{transition:none}
 .cut3 .still[data-step="0"]{outline:2px solid var(--spot);z-index:1}

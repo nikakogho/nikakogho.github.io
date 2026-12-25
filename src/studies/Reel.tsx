@@ -10,18 +10,21 @@ const wrap=(n:number,length:number)=>((n%length)+length)%length
 type ReelProps={
  frames:Frame[]
  vertical?:boolean
- ready?:boolean
  fitted?:boolean
  selection?:[number,Dispatch<SetStateAction<number>>]
 }
 
-export default function Reel({frames,ready=true,vertical=false,fitted=false,selection}:ReelProps){
+export default function Reel({frames,vertical=false,fitted=false,selection}:ReelProps){
  const localSelection=useState(2)
  const [current,setCurrent]=selection??localSelection
  const reduced=useMediaQuery('(prefers-reduced-motion: reduce)')
  const [playing,setPlaying]=useState(!fitted&&!reduced)
  const [over,setOver]=useState(false)
- const [ratios,setRatios]=useState<Record<string,number>>({})
+ // Reserve the opening frames at their settled ratios so the center stays still.
+ const [ratios,setRatios]=useState<Record<string,number>>({
+  '/dec-temple.webp':.75,'/lattice.webp':.5,'/man-and-machine.webp':720/814,
+  '/neurotech.svg':1.5,'/dream-underwater.webp':956/1400
+ })
  const track=useRef<HTMLDivElement>(null)
  const drag=useRef<{id:number,x:number,moved:boolean}|null>(null)
  const count=frames.length
@@ -87,7 +90,7 @@ export default function Reel({frames,ready=true,vertical=false,fitted=false,sele
   drag.current=null
  }
 
- return <div className="reel" data-ready={ready} inert={!ready} role="region" aria-label="Interests"
+ return <div className="reel" role="region" aria-label="Interests"
   onKeyDown={e=>{
    const directions=vertical?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight']
    if(e.altKey||e.ctrlKey||!directions.includes(e.key))return
@@ -133,7 +136,7 @@ export default function Reel({frames,ready=true,vertical=false,fitted=false,sele
      const ratio=naturalWidth/naturalHeight
      setRatios(previous=>previous[image]===ratio?previous:{...previous,[image]:ratio})
     }:undefined}/><span title={shortLabel&&shortLabel!==label?label:undefined}>{shortLabel??label}{step===0&&<FiArrowRight/>}</span></>
-    return <div key={to} className="still" data-step={step} data-cover={image.startsWith('covers/')}
+    return <div key={to} className="still" inert={visible===false} data-step={step} data-cover={image.startsWith('covers/')}
       style={frameStyle(step,image,shortLabel??label)} aria-hidden={Math.abs(step)>2}>
      {step===0?<Link to={to} draggable={false}>{picture}</Link>:
       <button tabIndex={-1} onClick={()=>select(i)}>{picture}</button>}
