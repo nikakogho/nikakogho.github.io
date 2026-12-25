@@ -14,6 +14,15 @@ try {
   const ids = new Set(builtGraph.nodes.map(node => node.id));
   assert.ok(ids.size > 0, 'The shipped graph must contain notes');
   assert.equal(ids.size, builtGraph.nodes.length, 'Node IDs must be unique');
+  const { normalizeNoteName, resolveWikiLink } = await vite.ssrLoadModule('/src/utils/markdownHelper.tsx');
+  assert.equal(normalizeNoteName('J-Lens'), 'j-lens');
+  assert.equal(normalizeNoteName('J++ Lens'), 'j-plus-plus-lens');
+  assert.equal(normalizeNoteName('C++/A+B'), 'c-plus-plus/a-plus-b');
+  const index = JSON.parse(await readFile(new URL('../src/generated/nexus-index.json', import.meta.url), 'utf8'));
+  for (const note of index.notes.filter(note => note.displayName.includes('+'))) {
+    assert.equal(resolveWikiLink(note.displayName, index.notes), note.fullPath);
+    assert.ok(ids.has(note.fullPath), 'Plus-sign links must point to a graph node');
+  }
   for (const node of builtGraph.nodes) {
     assert.ok(Number.isFinite(node.x) && Number.isFinite(node.y), 'Every node needs a precomputed position');
     assert.ok(!('vx' in node) && !('index' in node), 'Simulation internals must not be shipped');

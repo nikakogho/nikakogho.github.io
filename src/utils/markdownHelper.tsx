@@ -1,6 +1,8 @@
 // src/utils/markdownHelper.ts
 
 import { slug as githubSlug } from 'github-slugger';
+import { normalizeNoteName } from './noteName.mjs';
+export { normalizeNoteName };
 
 // --- Type Definition ---
 export interface VaultNote {
@@ -44,16 +46,6 @@ function getVaultNoteLookup(notes: VaultNote[]): VaultNoteLookup {
 }
   
   // --- Normalization Function ---
-  /**
-   * Normalizes a note name or path for consistent linking and lookups.
-   * Converts to lowercase, replaces spaces with hyphens, removes most non-alphanumeric characters except slashes and hyphens.
-   */
-  export function normalizeNoteName(name: string): string {
-    return name
-      .toLowerCase()
-      .replace(/\s+/g, '-') // Replace spaces with hyphens
-      .replace(/[^a-z0-9/-]+/g, ''); // Allow letters, numbers, hyphens, slashes
-  }
 
   export interface WikiLinkTarget {
     noteName: string;

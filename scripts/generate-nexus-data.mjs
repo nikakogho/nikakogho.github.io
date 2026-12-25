@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { glob } from 'glob';
+import { normalizeNoteName } from '../src/utils/noteName.mjs';
 import { forceSimulation, forceLink, forceManyBody, forceCollide, forceX, forceY } from 'd3-force';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -28,10 +29,6 @@ const groupColors = {
   people: '#d8d8d8',
   root: '#424242',
 };
-
-function normalizeNoteName(name) {
-  return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9/-]+/g, '');
-}
 
 function hashToUnitInterval(value) {
   let hash = 2166136261;
