@@ -7,7 +7,6 @@ import {useMediaQuery} from 'usehooks-ts'
 import {FiArrowRight,FiArrowUpRight,FiBook,FiCompass,FiFeather,FiFolder,FiMail,FiMoon,FiStar,FiSun,FiTool,FiZap,FiGlobe,FiMap,FiBox} from 'react-icons/fi'
 import {filmTopics} from './circleData'
 import {useFilm} from './useFilm'
-import {useOpeningClip} from './useOpeningClip'
 import {podcastTitle} from '../data/chapters'
 import {cvUrl,profileLinks} from '../data/profileLinks'
 import Reel from './Reel'
@@ -156,8 +155,6 @@ function CompactHome(){
  const [gallery,setGallery]=useState<LightboxState|null>(null)
  const frames=useFilm(active)
  const item=frames[active]
- const reduced=useMediaQuery('(prefers-reduced-motion: reduce)')
- const video=useOpeningClip(active===0,false,reduced)
  const swipe=useRef<{x:number,y:number}|null>(null)
  const wrap=(i:number)=>(i+filmTopics.length)%filmTopics.length
  const controls=useRef<HTMLDivElement>(null)
@@ -186,7 +183,7 @@ function CompactHome(){
    const dx=e.changedTouches[0].clientX-start.x
    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.y)*1.4)step(dx>0?-1:1)
   }}>
-   <div className="pocket-art" data-topic={item.id} aria-hidden="true" style={{backgroundImage:'url("'+item.image+'")'}} ref={video}/>
+   <div className="pocket-art" data-topic={item.id} aria-hidden="true" style={{backgroundImage:'url("'+item.image+'")'}}/>
    <section>{title}{role}{currentWork}<References compact/></section>
    <button className="pocket-interests" onClick={openInterests}>My Interests <FiChevronDown/></button>
    <section aria-live="polite"><FrameDetails item={item} open={setGallery}/></section>
@@ -219,8 +216,6 @@ function CutHome(){
  const reveal=useCallback((index:number)=>setDetails(old=>old.index===index&&!old.breaking?old:{index,exiting:false,breaking:false}),[])
  const [gallery,setGallery]=useState<LightboxState|null>(null)
  const reduced=useMediaQuery('(prefers-reduced-motion: reduce)')
- const opening=cut===3&&filmTopics[active].id==='alignment'
- const clip=useOpeningClip(opening,details.breaking||details.index!==active,reduced)
  const [referencing,setReferencing]=useState(false)
  const [reading,setReading]=useState(false)
  const panel=useRef<HTMLElement>(null)
@@ -266,7 +261,6 @@ function CutHome(){
   {cut===3&&<>
    <div className="backdrop" aria-hidden="true">
     {staged.map(({image,visible,id},i)=><img src={visible?image:undefined} fetchPriority={i===active?'high':'low'} key={id} alt="" data-lit={i===active}/>)}
-    <div ref={clip}/>
     <Glass active={active} impact={impact} onStart={startBreak} onRelease={dissolve} onSettled={reveal}/>
    </div>
    <aside ref={panel} className="frame-details" data-topic={filmTopics[details.index].id} aria-label={filmTopics[details.index].label}

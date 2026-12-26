@@ -40,8 +40,7 @@ export default function Glass({active,impact,onStart,onRelease,onSettled}:GlassP
   const paint=texture.getContext('2d')!
   const scale=Math.min(w/image.naturalWidth,h/image.naturalHeight)
   const iw=image.naturalWidth*scale,ih=image.naturalHeight*scale
-  const clip=pane.querySelector('video')
-  paint.drawImage(index===0&&clip&&clip.readyState>=2?clip:image,w-iw,(h-ih)/2,iw,ih)
+  paint.drawImage(image,w-iw,(h-ih)/2,iw,ih)
   const edge=paint.createLinearGradient(w-iw,0,w-iw*.77,0)
   edge.addColorStop(0,'#050d11')
   edge.addColorStop(1,'#050d1100')

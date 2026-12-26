@@ -67,8 +67,6 @@ html[data-cut="5"]{--paper:#211417;--text:#fbead2;--spot:#f8bb74;--type:var(--se
 .cut3 .backdrop{position:absolute;inset:0;z-index:-1;background:#050d11;pointer-events:none}
 .cut3 .backdrop img{position:absolute;top:0;right:0;height:100%;width:auto;max-width:100%;object-fit:contain;object-position:right center;mask-image:linear-gradient(90deg,transparent,#000 23%);opacity:0;transition:opacity .7s}
 .cut3 .backdrop img[data-lit=true]{opacity:1}
-.cut3 .backdrop video{position:absolute;right:0;top:0;height:100%;width:auto;max-width:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 23%)}
-.cut3 .backdrop:has(video) img:first-child{opacity:0}
 .cut3.hammer{cursor:url('/hammer.svg') 4 5,pointer}
 .cut3 .backdrop canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.cut3 .backdrop img{transition:none}}
