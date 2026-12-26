@@ -41,7 +41,7 @@ export function desktopSection(section:string){
  return section
 }
 const destinations=[
- ...desktopChapters.map(item=>({...item,to:'/about?section='+item.id})),
+ ...desktopChapters.map(item=>({...item,to:'/about/'+item.id})),
  {id:'research',label:'Research',to:'/research'},
  {id:'blog',label:'Blog',to:'/blog'}
 ]

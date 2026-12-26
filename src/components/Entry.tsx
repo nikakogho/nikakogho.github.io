@@ -1,3 +1,4 @@
+import {applyMeta,postMeta} from '../data/routes'
 import {useEffect,useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
 import type {FilterablePost} from '../utils/postCollectionHelper'
@@ -13,7 +14,7 @@ export function ResearchNotes(){
  return <section className="further">
  <h2>From Nexus</h2>
  {[
- ['Steering Vectors','mechanistic-interpretability/steering-vectors'],
+ ['Steering Vectors','mechanistic-interpretability/techniques/steering-vectors'],
  ['My Paltering Mech Interp Work','my-experiments/paltering-mech-interp/my-paltering-mech-interp-work'],
  ['Mechanistic Interpretability','mechanistic-interpretability/mechanistic-interpretability'],
  ['AI Alignment','ai-alignment/ai-alignment']
@@ -44,13 +45,7 @@ export default function Entry({post,kind}:{post:FilterablePost,kind:'blog'|'rese
   return ()=>ro.disconnect()
  },[post.slug])
 
- useEffect(()=>{
-  document.title=`${title} — Nika Koghuashvili`
-  const meta=document.querySelector<HTMLMetaElement>('meta[name="description"]')
-  if(meta&&post.preview){
-   meta.content=post.preview.replace(/\s+/g,' ').trim().slice(0,160)
-  }
- },[title,post.preview])
+ useEffect(()=>applyMeta(postMeta(post)),[post])
 
  return <article ref={artRef} className={kind+'-post-page entry'}>
   <Link ref={topBackRef} className="return" to={'/'+kind}>← {back}</Link>

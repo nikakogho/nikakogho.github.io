@@ -1,10 +1,26 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-design="path" data-paired="">
+<html lang="en" data-theme="dark" data-variant="3" data-cut="3" data-design="path" data-paired="">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
-      if (!location.hash || location.hash === '#/') {
+      // Preserve links copied before the switch from hash routing.
+      if (location.pathname === '/' && /^#\/(?![\/\\])/.test(location.hash)) {
+        const old = new URL(location.hash.slice(1), location.origin)
+        if (old.origin === location.origin) history.replaceState(null, '', old)
+      }
+      // GitHub Pages serves directories with a trailing slash.
+      const page = new URL(location.href)
+      page.pathname = page.pathname.replace(/\/+$/, '') || '/'
+      const section = page.searchParams.get('section')
+      if (page.pathname === '/about' && section && /^[a-z0-9-]+$/.test(section)) {
+        const aliases = {books:'reading',content:'videos',bio:'',interests:'',nonsense:'constructions'}
+        const chapter = Object.hasOwn(aliases, section) ? aliases[section] : section
+        if (chapter) page.pathname += '/' + chapter
+        page.searchParams.delete('section')
+      }
+      if (page.href !== location.href) history.replaceState(null, '', page)
+      if (location.pathname === '/') {
         const poster = document.createElement('link')
         poster.rel = 'preload'
         poster.as = 'image'

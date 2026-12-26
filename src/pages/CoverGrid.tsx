@@ -11,7 +11,7 @@ type Book = {title:string, author:string}
 function Covers({books}:{books:Book[]}){
  return <ul className="cover-row">
   {books.map(({title,author})=>{
-   const art=<img src={bookCovers[title]} alt={[title,author].filter(Boolean).join(' — ')} loading="lazy" decoding="async"/>
+   const art=<img src={bookCovers[title]?.replace('/covers/','/covers/thumbs/').replace(/\.\w+$/,'.webp')} alt={[title,author].filter(Boolean).join(' — ')} loading="lazy" decoding="async"/>
    return <li key={title}>
     {title===androids?
      <Link className="cover-face" to={post} aria-label={'Read my notes on '+title} title="Read my notes">

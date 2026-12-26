@@ -8,7 +8,7 @@
     "predev": "npm run generate:nexus",
     "dev": "vite",
     "prebuild": "npm run generate:nexus",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "pretest": "npm run generate:nexus",

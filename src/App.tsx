@@ -30,7 +30,7 @@ function App() {
         <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutStudies />} />
+            <Route path="/about/:chapter?" element={<AboutStudies />} />
 
             {/* Vault Routes */}
             <Route path="/nexus/graph" element={<GraphViewPage />} />

@@ -23,8 +23,8 @@ function ResearchIntro(){
         <p>Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms. I do AI alignment research at LASR Labs, trying to make it go well for us.</p>
         <div className="chapter-links">
             <Link to="/about">Bio <FiArrowRight/></Link>
-            <Link to="/about?section=work">Work <FiArrowRight/></Link>
-            <Link to="/about?section=teaching">Teaching <FiArrowRight/></Link>
+            <Link to="/about/work">Work <FiArrowRight/></Link>
+            <Link to="/about/teaching">Teaching <FiArrowRight/></Link>
         </div>
         <div className="chapter-links research-contact">
             <a href={github.href} target="_blank" rel="noreferrer">{github.label} <FiArrowUpRight/></a>

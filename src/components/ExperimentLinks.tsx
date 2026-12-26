@@ -8,8 +8,8 @@ const posts=getAllBlogPosts().filter(({frontmatter})=>
 
 export default function ExperimentLinks(){
  return <>
-  <Link to="/about?section=neurotech">{neuroTitle} <span>→</span></Link>
+  <Link to="/about/neurotech">{neuroTitle} <span>→</span></Link>
   {posts.map(({slug,frontmatter})=><Link key={slug} to={'/blog/'+slug}>{frontmatter.title} <span>→</span></Link>)}
-  <Link to="/about?section=transhumanism">Story of My (Failed) Magnet Implants <span>→</span></Link>
+  <Link to="/about/transhumanism">Story of My (Failed) Magnet Implants <span>→</span></Link>
  </>
 }

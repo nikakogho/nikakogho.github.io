@@ -262,7 +262,7 @@ function Neurotech(){
     <p>I decided an easy way to get hands on would be to get an <Ref to="/nexus/notes/horizon/neurotech/brain-scanning-methods/electro-encephalography-eeg">EEG</Ref>, so I got a <Ref to="https://neurosity.co/">Neurosity Crown</Ref>. I started learning the basics and <Ref to={grove}>experimenting with neurofeedback</Ref>. Around this time, with a team of 2 other people, started <Ref to="https://www.youtube.com/@synapsecodesociety">SynapseCode</Ref> as well, teaching the basics of Python programming, neuroscience, and their bridge with Python programs to act on signals from Neurosity Crown EEG.</p>
     <p>I started my Bachelor's thesis on machine learning on <Ref to="/nexus/notes/horizon/neurotech/nervous-system-scanning-methods/electromyography-emg">EMG</Ref> data for measuring breathing effort in assisted breathing patients, though this work is unfinished.</p>
     <p>We hosted the <Ref to="https://lnkd.in/p/enU_zPEG">first Georgian neurotech hackathon</Ref> in April 2026.</p>
-    <p>In Summer 2026, I decided to try <Ref to="/about?section=transhumanism">sensory augmentation</Ref> and got finger magnet implants. Well, <Ref to={magnets}>that did not go as well as planned</Ref>.</p>
+    <p>In Summer 2026, I decided to try <Ref to="/about/transhumanism">sensory augmentation</Ref> and got finger magnet implants. Well, <Ref to={magnets}>that did not go as well as planned</Ref>.</p>
     <p>I made a tracker for all the neurotech orgs at <Ref to="https://nextbci.netlify.app/">NextBCI</Ref>.</p>
     <p className="neuro-conclusion">I remain sentimentally attached to the project of human augmentation, but</p>
     <ol>
@@ -296,7 +296,7 @@ function InterestsSection({topic,onJumpBooks,onOpenLightbox}:{topic?:string,onJu
       I like the notion of transcending the limitations imposed upon us by nature. I support work of many kinds on this: reverse aging, sensory augmentation, <Ref to="https://en.wikipedia.org/wiki/Morphological_freedom">morphological freedom</Ref>, <Ref to="https://www.youtube.com/watch?v=J3FcbFqSoQY">gene editing</Ref>, etc.
      </p>
      <p>I’ve been messing around with some of those.</p>
-     {topic&&<Link className="chapter-research" to="/about?section=neurotech">{neuroTitle} <FiArrowRight/></Link>}
+     {topic&&<Link className="chapter-research" to="/about/neurotech">{neuroTitle} <FiArrowRight/></Link>}
     </div>
     <div className="showcase-video-grid">
      <a className="showcase-video-card" href="https://www.youtube.com/watch?v=UWJwksQClcM" target="_blank" rel="noreferrer">
@@ -604,7 +604,7 @@ function InterestsSection({topic,onJumpBooks,onOpenLightbox}:{topic?:string,onJu
 }
 
 const topics=interestGroups.flatMap(group=>group.items.filter(item=>item.to.startsWith('/about')))
-const chapterUrl=(id:string)=>id==='bio'?'/about':'/about?section='+id
+const chapterUrl=(id:string)=>id==='bio'?'/about':'/about/'+id
 
 function AboutChapter({chapter,section}:{chapter:TocItem,section:string}){
  const {hash}=useLocation()
@@ -669,9 +669,9 @@ function AboutChapter({chapter,section}:{chapter:TocItem,section:string}){
 }
 
 export default function AboutStudies(){
- const {search}=useLocation()
+ const {search,pathname}=useLocation()
  const params=new URLSearchParams(search)
- const section=params.get('section')||(params.get('part')==='5'?'books':'bio')
+ const section=pathname.split('/')[2]||params.get('section')||(params.get('part')==='5'?'books':'bio')
  const id=section==='interests'?'bio':desktopSection(section)
  const chapter=desktopChapters.find(item=>item.id===id)||tocItems.find(item=>item.id===id)||desktopChapters[0]
  return <AboutChapter key={section} chapter={chapter} section={section}/>

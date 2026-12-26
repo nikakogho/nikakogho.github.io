@@ -15,7 +15,7 @@ const firstImage=(body:string)=>{
  const match=body.match(/!\[\[([^|\]\n]+\.(?:jpe?g|png|webp|gif|avif|svg))(?:\||\])|!\[[^\]]*\]\(\s*(?:<([^>\n]+)>|([^\s)\n]+))(?:\s+["'][^"']*["'])?\s*\)/i)
  return match?.[1]||match?.[2]||match?.[3]
 }
-const projects:FilterablePost[]=Object.entries(notes).map(([path,raw])=>{
+export const projects:FilterablePost[]=Object.entries(notes).map(([path,raw])=>{
  const name=path.split('/').pop()!.slice(0,-3)
  const {body,attributes}=fm<Partial<FilterablePost['frontmatter']>>(raw)
  const {title,date,tags}=attributes
@@ -30,9 +30,9 @@ function ProjectLinks(){
  return <div className="project-links">
   <h2>Science-y experiments</h2>
   <ExperimentLinks/>
-  <Link to="/about?section=wiki">Building a personal wiki / second brain <span>→</span></Link>
+  <Link to="/about/wiki">Building a personal wiki / second brain <span>→</span></Link>
   <h2>Cosplay</h2>
-  {cosplayEntries.map(({id,title})=><Link key={id} to={'/about?section=cosplay-'+id}>{title} <span>→</span></Link>)}
+  {cosplayEntries.map(({id,title})=><Link key={id} to={'/about/cosplay-'+id}>{title} <span>→</span></Link>)}
  </div>
 }
 

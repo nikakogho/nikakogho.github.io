@@ -1,8 +1,7 @@
 import {Fragment,useEffect,useState,useLayoutEffect,useRef} from 'react'
-import {FiMenu,FiX,FiFolder,FiUser,FiChevronDown} from 'react-icons/fi'
-import {interestGroups,desktopChapters,desktopSection} from '../data/chapters'
+import {FiMenu,FiX,FiChevronDown} from 'react-icons/fi'
+import {desktopChapters,desktopSection} from '../data/chapters'
 import {circleColumns,published,reading,podcasts,useProjectPhotos} from '../studies/circleData'
-import {cut,variant} from '../studies/variant'
 import {Link, NavLink, useLocation, useNavigate} from 'react-router-dom'
 
 import {cvUrl} from '../data/profileLinks'
@@ -57,9 +56,9 @@ function ChapterMenu({current}:{current:boolean}){
  const root=useRef<HTMLDivElement>(null)
  const {pathname,search}=useLocation()
  const navigate=useNavigate()
- const active=desktopSection(new URLSearchParams(search).get('section')||'')
+ const active=desktopSection(pathname.split('/')[2]||new URLSearchParams(search).get('section')||'')
  useEffect(()=>{
-  if(pathname==='/about'&&active==='interests'){
+  if(pathname.startsWith('/about')&&active==='interests'){
    navigate('/about',{replace:true})
    setOpen(true)
    root.current?.querySelector('button')?.focus({preventScroll:true})
@@ -78,15 +77,7 @@ function ChapterMenu({current}:{current:boolean}){
    onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);root.current?.querySelector('button')?.focus()}}}>
   <button id="interests-toggle" type="button" aria-current={current?'location':undefined} aria-expanded={open}
    aria-controls={open?'topic-options':undefined} onClick={()=>setOpen(value=>!value)}>Interests<FiChevronDown aria-hidden="true"/></button>
-  {open&&cut===3&&<CircleMenu active={pathname==='/about'?active:pathname.slice(1)} close={()=>setOpen(false)}/>}
-  {open&&cut!==3&&<div className="chapter-options" id="topic-options">
-   {interestGroups.map(({heading,items},i)=><div key={heading}>
-    {i>0&&heading&&<strong>{heading}</strong>}
-    {items.map(({id,label,to})=>
-     <Link key={id} data-chapter={id} to={to} onClick={()=>setOpen(false)}
-       aria-current={(pathname==='/about'&&id===active)||pathname===to?'page':undefined}>{label}</Link>)}
-   </div>)}
-  </div>}
+  {open&&<CircleMenu active={pathname.startsWith('/about')?active:pathname.slice(1)} close={()=>setOpen(false)}/>}
  </div>
 }
 
@@ -94,8 +85,8 @@ export default function ReadingNav({menu,showBackdrop=true}:{menu:string[][],sho
  const {pathname,search}=useLocation()
  const desktop=useDesktop()
  const params=new URLSearchParams(search)
- const section=params.get('section')||(params.get('part')==='5'?'reading':'')
- const exploring=pathname==='/about'&&(section.startsWith('cosplay')||section==='books'||section==='content'||desktopChapters.some(item=>item.id===section&&item.sub))
+ const section=pathname.split('/')[2]||params.get('section')||(params.get('part')==='5'?'reading':'')
+ const exploring=pathname.startsWith('/about')&&(section.startsWith('cosplay')||section==='books'||section==='content'||desktopChapters.some(item=>item.id===section&&item.sub))
  const links=menu.map(item=>item[1]==='/about'?['Bio','/about']:item)
  const [showLinks,setShowLinks]=useState(false)
  const siteNav=useRef<HTMLElement>(null)
@@ -144,10 +135,6 @@ export default function ReadingNav({menu,showBackdrop=true}:{menu:string[][],sho
   <a className="nav-cv" onClick={()=>setShowLinks(false)} href={cvUrl} target="_blank" rel="noreferrer">CV <FiArrowUpRight/></a>
    </LinkGroup>}
   </nav>
-  {desktop&&variant===9&&pathname==='/'&&<div className="desk-shortcuts">
-   <button title="About me" aria-label="About me" onClick={()=>window.dispatchEvent(new Event('desk:bio'))}><FiUser/></button>
-   <button title="Interests" aria-label="Interests" onClick={()=>window.dispatchEvent(new Event('desk:interests'))}><FiFolder/></button>
-  </div>}
   <div className="progress" ref={progress}/>
  </header>
  </>

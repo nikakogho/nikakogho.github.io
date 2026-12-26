@@ -24,7 +24,7 @@ const links:Record<string,Entry[]>={
  transhumanism:paths.trans,
  utopias:[...paths.worlds,alignment],
  cosplay:cosplayEntries.map(entry=>({title:entry.title,by:entry.subtitle,image:entry.thumb,
-  url:entry.href??'/about?section=cosplay-'+entry.id})),
+  url:entry.href??'/about/cosplay-'+entry.id})),
  experiments:[
   {title:'Dreamscape Grove',url:'/blog/dreamscape-grove---grow-a-forest-with-focus'},
   {title:'Braitenberg Vehicles & the Illusion of Aliveness',url:'/blog/braitenbergs-vehicles--the-illusion-of-aliveness---intro'},

@@ -1,3 +1,4 @@
+import {applyMeta,noteMeta} from '../data/routes'
 import graph from '../generated/nexus-graph.json'
 import React, { useState, useEffect, useMemo } from 'react';
 // Import useOutletContext to get data from VaultLayout
@@ -35,7 +36,7 @@ const NotePage: React.FC = () => {
       const currentNote = allVaultNotes.find((n) => n.fullPath === normalizedPath);
       if (currentNote) {
         const cleanTitle = currentNote.displayName === '🌌 Nexus' ? 'Nexus' : currentNote.displayName;
-        document.title = `${cleanTitle} · Nexus — Nika Koghuashvili`;
+        applyMeta(noteMeta(cleanTitle));
       }
       const contentPromise = loadNexusNote(normalizedPath);
       if (contentPromise) {
@@ -49,7 +50,7 @@ const NotePage: React.FC = () => {
     loadContent();
   }, [vaultId, notePath]);
 
-  // HashRouter cannot rely on the browser's native anchor jump when note
+  // Lazy-loaded notes cannot rely on the browser's native anchor jump when note
   // content is loaded asynchronously. Scroll after the Markdown has mounted,
   // and mark the destination so it is visually easy to find.
   useEffect(() => {

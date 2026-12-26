@@ -1,85 +1,190 @@
-import {cut,variant} from '../studies/variant'
-import {lazy,Suspense,useState} from 'react'
-import StudyHome from '../studies/StudyHome'
-import Interests from './Interests'
-import {Link} from 'react-router-dom'
 import {useDesktop} from '../utils/useDesktop'
-import {FiArrowUpRight,FiMail} from 'react-icons/fi'
-import {cvUrl,profileLinks} from '../data/profileLinks'
+import {openInterests} from '../utils/openInterests'
+import {FiArrowLeft,FiChevronDown} from 'react-icons/fi'
+import {useCallback,useRef,useState,useLayoutEffect} from 'react'
+import {Link} from 'react-router-dom'
+import {useMediaQuery} from 'usehooks-ts'
+import {FiArrowRight,FiArrowUpRight,FiMail} from 'react-icons/fi'
+import {filmTopics} from '../studies/circleData'
+import {useFilm} from '../studies/useFilm'
+import {profileLinks} from '../data/profileLinks'
+import Reel from '../studies/Reel'
+import FrameDetails from '../studies/FrameDetails'
+import References from '../studies/References'
+import Glass from '../studies/Glass'
+import MediaLightbox,{type LightboxState} from '../components/MediaLightbox'
+const title=<h1>Nika Koghuashvili</h1>
+const roleText=<>I do <Link to="/research">AI alignment research</Link> <span>at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer">LASR Labs</a>.</span></>
+const role=<p className="v-role">{roleText}</p>
+const contacts=[...profileLinks].sort((a,b)=>Number(a.external)-Number(b.external))
+const social=<footer className="v-social">
+ {contacts.map(p=><a key={p.id} href={p.href} target={p.external?'_blank':undefined} rel="noreferrer">
+  {p.id==='email'?<><FiMail/> {p.href.slice(7)}</>:p.label}
+ </a>)}
+</footer>
+const project=<a className="sft" href="https://www.arcadiaimpact.org/research/understanding-and-stress-testing-alignment-sft" target="_blank" rel="noreferrer">
+ Understanding And <span>Stress-Testing</span> Alignment SFT <FiArrowUpRight/>
+</a>
+const currentWork=<div className="now"><span>Current work</span>{project}</div>
+function bareBackground(event:React.MouseEvent<HTMLDivElement>){
+ const target=event.target
+ if(!(target instanceof Element)||!event.currentTarget.contains(target)||target.closest('a,button,dialog,.reel-track,.reference'))return false
+ // Ignore the painted text, but allow the blank remainder of each line.
+ for(const node of target.childNodes){
+  if(node.nodeType!==Node.TEXT_NODE)continue
+  const range=document.createRange()
+  range.selectNodeContents(node)
+  for(const box of range.getClientRects()){
+   if(event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top-5&&event.clientY<=box.bottom+5)return false
+  }
+ }
+ return true
+}
 
-const decFacebook='https://www.facebook.com/decArt.it'
-const overvision='https://www.reddit.com/r/Art/comments/ebxj4i/overvision_me_ink_and_watercolors_on_paper_2019/'
-const samsara='https://www.facebook.com/decArt.it/photos/the-samsara-simulation-a-temple-on-the-edge-of-time-and-space-a-master-as-old-as/612528347095664/'
-const facebook='https://www.facebook.com/photo?fbid=1713814286967059&set=pcb.1713814406967047'
-const gallery='https://dec-art.it/pages/dec-art-gallery'
-const label='Davide Edoardo Cassano'
-const email=profileLinks.find(p=>p.id==='email')!
-const mirrorGallery=gallery+'#shopify-section-template--33216470483283__featured_columns_XqwcQL'
-const alts:Record<number,string>={
- 11:'A lotus and a winged skull suspended above a procession of seated figures.',
- 12:'The Samsara Simulation — a three-eyed monkey holds a skull before a gathering of robed figures.',
- 13:'A wired meditating figure seated before carved monoliths beneath a glowing cosmic orb.',
- 14:'A young man reaches out to a winged skeletal creature inside a golden cosmic grid.',
- 15:'A multi-faced figure holding a glowing sphere before a temple flanked by twin serpents.',
- 16:'A meditating figure beneath a rising cosmic DNA helix and nested eyes.',
- 17:'Over-vision — a glowing figure among a crowd beneath a monumental binary-inscribed structure of golden eyes.',
- 0:'A tiny traveller carrying an hourglass climbs the stairs towards a towering mechanical figure.',
- 5:'A rider approaches a city shaped like a sleeping face.',
- 6:'A girl holds up a mirror to a robot bending down to meet her.'
+function startSmoke(node:SVGFEDisplacementMapElement|null){
+ if(!node)return
+ const start=performance.now()
+ let id=0
+ function drift(now:number){
+  const t=Math.min(1,Math.max(0,(now-start)/1300))
+  node!.scale.baseVal=180*t*t+12*t
+  if(t<1)id=requestAnimationFrame(drift)
+ }
+ id=requestAnimationFrame(drift)
+ return ()=>cancelAnimationFrame(id)
 }
-function Credit({id}:{id:number}){
- const source=<a href={id===17?overvision:id>=13?decFacebook:id===12?samsara:id===0?facebook:id===6?mirrorGallery:gallery} target="_blank" rel="noreferrer">Art by {label} · D.E.C. <FiArrowUpRight/></a>
- return <div className="credit">{source}</div>
+
+function CompactHome(){
+ const [active,setActive]=useState(0)
+ const [gallery,setGallery]=useState<LightboxState|null>(null)
+ const frames=useFilm(active)
+ const item=frames[active]
+ const swipe=useRef<{x:number,y:number}|null>(null)
+ const wrap=(i:number)=>(i+filmTopics.length)%filmTopics.length
+ const controls=useRef<HTMLDivElement>(null)
+ const before=useRef<number|null>(null)
+ function select(i:number){
+  if(i===active)return
+  before.current=controls.current?.getBoundingClientRect().top??null
+  setActive(i)
+ }
+ // Keep the film under the finger when a topic has more links than its neighbour.
+ useLayoutEffect(()=>{
+  if(before.current===null||!controls.current)return
+  const reader=controls.current.closest('main')
+  if(reader&&reader.scrollTop>0)reader.scrollTop+=controls.current.getBoundingClientRect().top-before.current
+  before.current=null
+ },[active])
+ const step=(delta:number)=>select(wrap(active+delta))
+ return <div className="compact-home">
+  <div className="pocket-view" onTouchStart={e=>{
+   const touch=e.touches[0]
+   swipe.current=e.touches.length===1?{x:touch.clientX,y:touch.clientY}:null
+  }} onTouchEnd={e=>{
+   const start=swipe.current
+   if(!start)return
+   swipe.current=null
+   const dx=e.changedTouches[0].clientX-start.x
+   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.y)*1.4)step(dx>0?-1:1)
+  }}>
+   <div className="pocket-art" data-topic={item.id} aria-hidden="true" style={{backgroundImage:'url("'+item.image+'")'}}/>
+   <section>{title}{role}{currentWork}<References compact/></section>
+   <button className="pocket-interests" onClick={openInterests}>My Interests <FiChevronDown/></button>
+   <section aria-live="polite"><FrameDetails item={item} open={setGallery}/></section>
+   <div ref={controls} className="pocket-strip">{[-2,-1,0,1,2].map(offset=>{
+    const index=wrap(active+offset)
+    const frame=frames[index]
+    return <button key={offset} inert={!frame.visible} aria-current={offset===0?'step':undefined} aria-label={frame.label} onClick={()=>select(index)}>
+     <img alt="" src={frame.visible?frame.image:undefined} fetchPriority={offset===0?'high':'low'}/>
+    </button>
+   })}</div>
+   <div className="pocket-controls">
+    <button aria-label="Previous" onClick={()=>step(-1)}><FiArrowLeft/></button>
+    <button aria-label="Next" onClick={()=>step(1)}><FiArrowRight/></button>
+   </div>
+  </div>
+  {social}
+  <MediaLightbox state={gallery} onClose={()=>setGallery(null)} onChange={index=>setGallery(prev=>prev&&{...prev,index})}/>
+ </div>
 }
-function Contact({desktop}:{desktop:boolean}){
- return <div className="where"><a href={email.href}><FiMail/> {email.href.slice(7)}</a><div>
- {profileLinks.filter(p=>p.external).map(p=><a key={p.id} href={p.href} target="_blank" rel="me noreferrer">{p.label}</a>)}
- {!desktop&&<a href={cvUrl} target="_blank" rel="noreferrer">CV <FiArrowUpRight/></a>}</div></div>
+
+function DesktopHome(){
+ const impact=useRef<{x:number,y:number}|undefined>(undefined)
+ const selection=useState(0)
+ const [active,setActive]=selection
+ const staged=useFilm(active)
+ const [details,setDetails]=useState({index:active,exiting:false,breaking:false})
+ const startBreak=useCallback(()=>setDetails(old=>old.breaking?old:{...old,breaking:true}),[])
+ const dissolve=useCallback(()=>setDetails(old=>old.exiting?old:{...old,exiting:true}),[])
+ const reveal=useCallback((index:number)=>setDetails(old=>old.index===index&&!old.breaking?old:{index,exiting:false,breaking:false}),[])
+ const [gallery,setGallery]=useState<LightboxState|null>(null)
+ const reduced=useMediaQuery('(prefers-reduced-motion: reduce)')
+ const [referencing,setReferencing]=useState(false)
+ const [reading,setReading]=useState(false)
+ const panel=useRef<HTMLElement>(null)
+ useLayoutEffect(()=>{
+  if(details.breaking||details.index!==active||gallery||reading||referencing||reduced)return
+  let timer:number
+  let cancelled=false
+  let ready=false
+  function restart(){
+   clearTimeout(timer)
+   if(ready&&!document.hidden)timer=window.setTimeout(()=>setActive(i=>(i+1)%filmTopics.length),60_000)
+  }
+  // A later click cancels this reveal, even if it returns to the same frame.
+  const animations=panel.current?.querySelector('.frame-content')?.getAnimations()??[]
+  Promise.allSettled(animations.map(animation=>animation.finished)).then(()=>{
+   if(cancelled)return
+   ready=true
+   restart()
+  })
+  document.addEventListener('visibilitychange',restart)
+  return ()=>{
+   cancelled=true
+   clearTimeout(timer)
+   document.removeEventListener('visibilitychange',restart)
+  }
+ },[active,details,gallery,reading,referencing,reduced,setActive])
+ const step=(by:number)=>setActive(i=>(i+by+staged.length)%staged.length)
+ const film=<Reel frames={staged} selection={selection}/>
+ const intro=<section className="statement">
+  <h1 className="v-role">{roleText}</h1>
+  <References onReading={setReferencing}/>
+  {currentWork}
+ </section>
+ return <div className="premiere cut3" onPointerMove={event=>{
+  event.currentTarget.classList.toggle('hammer',bareBackground(event))
+ }} onClick={event=>{
+  if(gallery||event.defaultPrevented||!window.getSelection()?.isCollapsed||!bareBackground(event))return
+  const bounds=event.currentTarget.getBoundingClientRect()
+  impact.current={x:event.clientX-bounds.left,y:event.clientY-bounds.top}
+  step(1)
+ }}>
+   <div className="backdrop" aria-hidden="true">
+    {staged.map(({image,visible,id},i)=><img src={visible?image:undefined} fetchPriority={i===active?'high':'low'} key={id} alt="" data-lit={i===active}/>)}
+    <Glass active={active} impact={impact} onStart={startBreak} onRelease={dissolve} onSettled={reveal}/>
+   </div>
+   <aside ref={panel} className="frame-details" data-topic={filmTopics[details.index].id} aria-label={filmTopics[details.index].label}
+    data-exiting={details.exiting} inert={details.breaking}
+    onFocus={()=>setReading(true)} onBlur={()=>setReading(false)}>
+    {details.exiting&&<svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
+     <filter id="film-smoke" x="-25%" y="-60%" width="150%" height="200%" colorInterpolationFilters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".023 .009" numOctaves="2" seed="8" result="air"/>
+      <feDisplacementMap in="SourceGraphic" in2="air" xChannelSelector="R" yChannelSelector="G" scale="0" ref={startSmoke}/>
+     </filter>
+    </svg>}
+    <FrameDetails key={details.index} item={filmTopics[details.index]} open={setGallery}/>
+   </aside>
+   <MediaLightbox state={gallery} onClose={()=>setGallery(null)}
+    onChange={index=>setGallery(prev=>prev&&{...prev,index})}/>
+  {intro}
+  {social}
+  {film}
+ </div>
 }
-const reflections:Partial<Record<number,string>>={
- 0:'How it feels working on alignment',
- 11:'(Literally me)',
- 12:'Samsara Simulation'
-}
-const Mural=lazy(()=>import('./Mural'))
+
+
 export default function HomePage(){
  const desktop=useDesktop()
- if(cut===3||(desktop&&variant&&variant!==10))return <StudyHome/>
- return <Suspense><MuralHome/></Suspense>
-}
-
-function MuralHome(){
- const desktop=useDesktop()
- const [id,setId]=useState(6)
- const [expanded,setExpanded]=useState(false)
- const cinema=desktop&&variant===10
- const [breaking,setBreaking]=useState(false)
- return <div className="landing">
-  <div className="mural-stage">
-   <Mural description={alts[id]||alts[6]} onBreak={()=>setBreaking(true)} onChange={next=>{setBreaking(false);setId(next)}}/>
-  </div>
-  <div className="nameplate">
-   <h1>Nika Koghuashvili</h1>
-   {desktop?<div className="home-intro">
-    <p className="home-role">I do <Link to="/research">AI alignment research</Link> at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer">LASR Labs</a>.</p>
-    <p>Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms.</p>
-    <div className="home-work">
-     <a href="https://www.arcadiaimpact.org/research/understanding-and-stress-testing-alignment-sft" target="_blank" rel="noreferrer">Understanding And Stress-Testing Alignment SFT <FiArrowUpRight/></a>
-     <a href={cvUrl} target="_blank" rel="noreferrer">CV <FiArrowUpRight/></a>
-    </div>
-   </div>:
-   <p>Arrival of superintelligence is the most important event in probably all of history, larger than the invention of fire, larger even than the first life forms. I do <Link to="/research">AI alignment research</Link> at <a href="https://www.lasrlabs.org/" target="_blank" rel="noreferrer" style={{whiteSpace:'nowrap'}}>LASR Labs</a>, trying to make it go well for us.</p>}
-  </div>
-  {cinema&&<button className="show-topics" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>Interests <span>{expanded?'−':'+'}</span></button>}
-  {(!cinema||expanded)&&<Interests desktop={desktop}/>}
-  {!breaking&&reflections[id]&&<div key={id} className={'reflection painting-'+id}>
-   {id===11&&<svg className="angel-arrow" viewBox="0 0 28 32" width="22" height="26" aria-hidden="true">
-    <path d="M14.5 30 C13 21 14 13 14 4"/>
-    <path d="M9 10 L14 3.5 L19 10"/>
-   </svg>}
-   <span>{reflections[id]}</span>
-  </div>}
-  <Contact desktop={desktop}/>
-  <Credit id={id}/>
- </div>
+ return desktop?<div className="study"><DesktopHome/></div>:<CompactHome/>
 }
